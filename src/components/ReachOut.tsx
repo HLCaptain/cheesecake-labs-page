@@ -156,7 +156,7 @@ export default function ReachOut() {
                 Let's Talk
               </span>
             </div>
-            <h2 className="animate-on-scroll delay-200 text-4xl sm:text-5xl font-bold tracking-tight mb-6 leading-tight" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="animate-on-scroll delay-200 text-4xl sm:text-5xl font-bold tracking-tight mb-6 leading-tight sm:leading-none" style={{ color: 'var(--text-primary)' }}>
               Curious?{' '}
               <span className="text-gradient">Let's chat.</span>
             </h2>
@@ -174,7 +174,7 @@ export default function ReachOut() {
               ].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-sm" style={{ color: 'var(--text-muted)' }}>
                   <span
-                    className="w-5 h-5 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0"
+                    className="w-5 h-5 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0"
                     aria-hidden="true"
                   >
                     <svg className="w-2.5 h-2.5 text-amber-500" viewBox="0 0 10 10" fill="none">
@@ -335,7 +335,7 @@ export default function ReachOut() {
                   <button
                     type="submit"
                     disabled={formState === 'submitting'}
-                    className="w-full py-3.5 px-6 rounded-xl font-semibold text-sm bg-amber-500 text-[#0a0a0f] hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
+                    className="w-full py-3.5 px-6 rounded-xl font-semibold text-sm bg-amber-500 text-background hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
                     aria-busy={formState === 'submitting'}
                   >
                     {formState === 'submitting' ? (

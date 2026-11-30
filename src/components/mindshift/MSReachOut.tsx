@@ -158,7 +158,7 @@ export default function MSReachOut() {
                 Get In Touch
               </span>
             </div>
-            <h2 className="animate-on-scroll delay-200 text-4xl sm:text-5xl font-bold tracking-tight mb-6 leading-tight" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="animate-on-scroll delay-200 text-4xl sm:text-5xl font-bold tracking-tight mb-6 leading-tight sm:leading-none" style={{ color: 'var(--text-primary)' }}>
               Interested in{' '}
               <span className="text-gradient-teal">MindShift?</span>
             </h2>
@@ -176,7 +176,7 @@ export default function MSReachOut() {
               ].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-sm" style={{ color: 'var(--text-muted)' }}>
                   <span
-                    className="w-5 h-5 rounded-full bg-teal-500/10 border border-teal-500/20 flex items-center justify-center flex-shrink-0"
+                    className="w-5 h-5 rounded-full bg-teal-500/10 border border-teal-500/20 flex items-center justify-center shrink-0"
                     aria-hidden="true"
                   >
                     <svg className="w-2.5 h-2.5 text-teal-500" viewBox="0 0 10 10" fill="none">

@@ -98,7 +98,7 @@ export default function HowItWorks() {
                 }}
               >
                 <div className="flex items-start gap-5">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                  <div className="shrink-0 w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
                     <span className="text-xs font-bold text-amber-500">{step.number}</span>
                   </div>
                   <div className="flex-1 min-w-0">

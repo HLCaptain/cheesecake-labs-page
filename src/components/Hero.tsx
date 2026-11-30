@@ -138,7 +138,7 @@ export default function Hero({ theme }: HeroProps) {
 
         {/* Headline */}
         <h1
-          className="hero-fade-up text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] mb-6"
+          className="hero-fade-up text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] sm:leading-none mb-6"
           style={{ color: 'var(--text-primary)' }}
         >
           Where AI meets{' '}
@@ -148,7 +148,7 @@ export default function Hero({ theme }: HeroProps) {
 
         {/* Subtext */}
         <p
-          className="hero-fade-up max-w-2xl text-lg sm:text-xl leading-relaxed mb-10"
+          className="hero-fade-up max-w-2xl text-lg sm:text-xl leading-relaxed sm:leading-7 mb-10"
           style={{ color: 'var(--text-muted)' }}
         >
           🍰 CheeseCake Labs pairs{' '}
@@ -162,7 +162,7 @@ export default function Hero({ theme }: HeroProps) {
         <div className="hero-fade-up flex flex-col sm:flex-row items-center gap-4">
           <button
             onClick={() => scrollTo('#contact')}
-            className="px-6 py-3.5 rounded-xl font-semibold text-sm bg-amber-500 text-[#0a0a0f] hover:bg-amber-400 active:scale-95 transition-all duration-200 min-w-[180px]"
+            className="px-6 py-3.5 rounded-xl font-semibold text-sm bg-amber-500 text-background hover:bg-amber-400 active:scale-95 transition-all duration-200 min-w-[180px]"
           >
             Start a Conversation
           </button>

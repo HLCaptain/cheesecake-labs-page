@@ -183,7 +183,7 @@ export default function MSHero({ theme }: MSHeroProps) {
 
         {/* Headline */}
         <h1
-          className="hero-fade-up text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] mb-6"
+          className="hero-fade-up text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] sm:leading-none mb-6"
           style={{ color: 'var(--text-primary)' }}
         >
           Your time,{' '}
@@ -193,7 +193,7 @@ export default function MSHero({ theme }: MSHeroProps) {
 
         {/* Subtext */}
         <p
-          className="hero-fade-up max-w-2xl text-lg sm:text-xl leading-relaxed mb-10"
+          className="hero-fade-up max-w-2xl text-lg sm:text-xl leading-relaxed sm:leading-7 mb-10"
           style={{ color: 'var(--text-muted)' }}
         >
           🧠 MindShift helps you{' '}

@@ -59,7 +59,7 @@ export default function MSNavBar({ theme, onToggleTheme }: MSNavBarProps) {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'backdrop-blur-md shadow-sm'
+          ? 'backdrop-blur-md shadow-xs'
           : 'bg-transparent'
       }`}
       style={scrolled ? { backgroundColor: 'color-mix(in srgb, var(--bg-primary) 90%, transparent)', borderBottom: '1px solid var(--border-soft)' } : undefined}

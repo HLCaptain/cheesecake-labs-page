@@ -59,7 +59,7 @@ export default function NavBar({ theme, onToggleTheme }: NavBarProps) {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'backdrop-blur-md shadow-sm'
+          ? 'backdrop-blur-md shadow-xs'
           : 'bg-transparent'
       }`}
       style={scrolled ? { backgroundColor: 'color-mix(in srgb, var(--bg-primary) 90%, transparent)', borderBottom: '1px solid var(--border-soft)' } : undefined}
@@ -124,7 +124,7 @@ export default function NavBar({ theme, onToggleTheme }: NavBarProps) {
           <a
             href="#contact"
             onClick={(e) => handleNavClick(e, '#contact')}
-            className="px-4 py-2 text-sm font-medium rounded-lg bg-amber-500 text-[#0a0a0f] hover:bg-amber-400 active:scale-95 transition-all duration-200"
+            className="px-4 py-2 text-sm font-medium rounded-lg bg-amber-500 text-background hover:bg-amber-400 active:scale-95 transition-all duration-200"
           >
             Get in Touch
           </a>
@@ -188,7 +188,7 @@ export default function NavBar({ theme, onToggleTheme }: NavBarProps) {
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, '#contact')}
-              className="inline-block px-4 py-2 text-sm font-medium rounded-lg bg-amber-500 text-[#0a0a0f] hover:bg-amber-400 transition-all duration-200 mt-2"
+              className="inline-block px-4 py-2 text-sm font-medium rounded-lg bg-amber-500 text-background hover:bg-amber-400 transition-all duration-200 mt-2"
             >
               Get in Touch
             </a>
