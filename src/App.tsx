@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import MindShiftPage from './pages/MindShiftPage'
-import MindShiftPrivacyPage from './pages/MindShiftPrivacyPage'
-import MindShiftTermsPage from './pages/MindShiftTermsPage'
-import CheeseCakePage from './pages/CheeseCakePage'
+import BrandPage from './components/BrandPage'
+import Legal from './components/Legal'
+import { cheesecake } from './content/cheesecake'
+import PrivacyBody from './content/legal/privacy'
+import TermsBody from './content/legal/terms'
+import { mindshift } from './content/mindshift'
 
 const Router = import.meta.env.VITE_ROUTER_MODE === 'history' ? BrowserRouter : HashRouter
 
@@ -37,18 +39,24 @@ function App() {
     }
   }, [theme])
 
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  const themeProps = { theme, onToggleTheme: () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark')) }
 
   return (
     <Router>
       <RouteEffects />
-      <div className="min-h-screen font-sans transition-colors duration-200" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      <div className="min-h-screen font-sans bg-page text-ink transition-colors duration-200">
         <Routes>
           <Route path="/" element={<Navigate to="/mindshift" replace />} />
-          <Route path="/mindshift" element={<MindShiftPage theme={theme} onToggleTheme={toggleTheme} />} />
-          <Route path="/mindshift/privacy" element={<MindShiftPrivacyPage theme={theme} onToggleTheme={toggleTheme} />} />
-          <Route path="/mindshift/terms" element={<MindShiftTermsPage theme={theme} onToggleTheme={toggleTheme} />} />
-          <Route path="/cheesecake" element={<CheeseCakePage theme={theme} onToggleTheme={toggleTheme} />} />
+          <Route path="/mindshift" element={<BrandPage brand={mindshift} {...themeProps} />} />
+          <Route
+            path="/mindshift/privacy"
+            element={<Legal title="Privacy Policy" other={{ to: '/mindshift/terms', label: 'Terms & Conditions' }} {...themeProps}><PrivacyBody /></Legal>}
+          />
+          <Route
+            path="/mindshift/terms"
+            element={<Legal title="Terms & Conditions" other={{ to: '/mindshift/privacy', label: 'Privacy Policy' }} {...themeProps}><TermsBody /></Legal>}
+          />
+          <Route path="/cheesecake" element={<BrandPage brand={cheesecake} {...themeProps} />} />
         </Routes>
       </div>
     </Router>

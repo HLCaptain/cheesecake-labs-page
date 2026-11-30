@@ -1,18 +1,57 @@
 @import 'tailwindcss';
 
-@theme {
-  --color-background: #0a0a0f;
-  --color-amber-400: #fbbf24;
-  --color-amber-500: #f59e0b;
+/* Dark theme and the MindShift accent are the defaults; the selectors below override them. */
+@theme static {
+  --font-sans: Inter, system-ui, sans-serif;
+
+  --color-page: #0a0a0f;
+  --color-alt: #0d0d14;
+  --color-surface: #111118;
+  --color-field: #1a1a24;
+  --color-ink: #f5f0e8;
+  --color-muted: #b8b0a0;
+  --color-line: rgba(255, 255, 255, 0.08);
+
+  --color-accent: #14b8a6;
+  --color-accent-hover: #2dd4bf;
+  --color-accent-dark: #0d9488;
+  --color-accent-darker: #0f766e;
+  --color-on-accent: #fff;
+
+  /* Tailwind 3 reds, which the form error states were designed with. */
   --color-red-400: #f87171;
   --color-red-500: #ef4444;
-  --color-teal-400: #2dd4bf;
-  --color-teal-500: #14b8a6;
-  --font-sans: Inter, system-ui, sans-serif;
 }
 
-/* Tailwind 3 defaults this design was built on (Tailwind 4 changed them). */
+[data-theme='light'] {
+  --color-page: #fafafa;
+  --color-alt: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-field: #f0f0f0;
+  --color-ink: #111827;
+  --color-muted: #374151;
+  --color-line: rgba(17, 24, 39, 0.12);
+  --scrollbar-track: #f3f4f6;
+  --scrollbar-thumb: #d1d5db;
+  --selection-bg: rgba(245, 158, 11, 0.25);
+}
+
+[data-brand='cheesecake'] {
+  --color-accent: #f59e0b;
+  --color-accent-hover: #fbbf24;
+  --color-accent-dark: #d97706;
+  --color-accent-darker: #b45309;
+  --color-on-accent: #0a0a0f;
+}
+
 @layer base {
+  :root {
+    --scrollbar-track: #0a0a0f;
+    --scrollbar-thumb: #22222f;
+    --selection-bg: rgba(245, 158, 11, 0.3);
+  }
+
+  /* Tailwind 3 defaults this design was built on (Tailwind 4 changed them). */
   *,
   ::after,
   ::before,
@@ -30,87 +69,24 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
-}
-
-@utility text-gradient {
-  background: linear-gradient(135deg, #f5f0e8 0%, #f59e0b 60%, #d97706 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-
-  [data-theme='light'] & {
-    background: linear-gradient(135deg, #d97706 0%, #f59e0b 60%, #b45309 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-}
-
-@utility text-gradient-teal {
-  background: linear-gradient(135deg, #f5f0e8 0%, #14b8a6 60%, #0d9488 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-
-  [data-theme='light'] & {
-    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 60%, #0f766e 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-}
-
-@layer base {
-  :root {
-    --bg-primary: #0a0a0f;
-    --bg-secondary: #0d0d14;
-    --bg-surface: #111118;
-    --bg-surface-hover: #1a1a24;
-    --text-primary: #f5f0e8;
-    --text-muted: #b8b0a0;
-    --border-soft: rgba(255, 255, 255, 0.08);
-    --scrollbar-track: #0a0a0f;
-    --scrollbar-thumb: #22222f;
-    --selection-bg: rgba(245, 158, 11, 0.3);
-    --selection-color: #f5f0e8;
-  }
-
-  [data-theme='light'] {
-    --bg-primary: #fafafa;
-    --bg-secondary: #f3f4f6;
-    --bg-surface: #ffffff;
-    --bg-surface-hover: #f0f0f0;
-    --text-primary: #111827;
-    --text-muted: #374151;
-    --border-soft: rgba(17, 24, 39, 0.12);
-    --scrollbar-track: #f3f4f6;
-    --scrollbar-thumb: #d1d5db;
-    --selection-bg: rgba(245, 158, 11, 0.25);
-    --selection-color: #111827;
-  }
 
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: var(--bg-primary);
+    background-color: var(--color-page);
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--color-page);
+    color: var(--color-ink);
     overflow-x: hidden;
     transition: background-color 0.2s ease-out, color 0.2s ease-out;
   }
 
-  * {
-    box-sizing: border-box;
-  }
-
   ::selection {
     background-color: var(--selection-bg);
-    color: var(--selection-color);
+    color: var(--color-ink);
   }
 
   ::-webkit-scrollbar {
@@ -131,7 +107,18 @@
   }
 }
 
-/* Intersection Observer driven animations */
+@utility text-gradient {
+  background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-accent) 60%, var(--color-accent-dark) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+
+  [data-theme='light'] & {
+    background-image: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent) 60%, var(--color-accent-darker) 100%);
+  }
+}
+
+/* Sections fade up once when they scroll into view (useReveal adds .visible). */
 .animate-on-scroll {
   opacity: 0;
   transform: translate3d(0, 24px, 0);
@@ -157,13 +144,12 @@
   transform: translate3d(0, 0, 0);
 }
 
-/* Stagger delays */
+/* Stagger delays. Unlayered on purpose: the transition shorthands above would reset Tailwind's delay utilities. */
 .delay-100 { transition-delay: 100ms; }
 .delay-200 { transition-delay: 200ms; }
 .delay-300 { transition-delay: 300ms; }
 .delay-400 { transition-delay: 400ms; }
 .delay-500 { transition-delay: 500ms; }
-.delay-600 { transition-delay: 600ms; }
 
 /* Input focus ring */
 input:focus,
