@@ -2,20 +2,33 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import BrandPage from './components/BrandPage'
 import Legal from './components/Legal'
+import NotFound from './components/NotFound'
 import { cheesecake } from './content/cheesecake'
 import PrivacyBody from './content/legal/privacy'
 import TermsBody from './content/legal/terms'
 import { mindshift } from './content/mindshift'
+import { routes, siteOrigin } from './site'
 
 const Router = import.meta.env.VITE_ROUTER_MODE === 'history' ? BrowserRouter : HashRouter
 
+const setAttribute = (selector: string, name: string, value: string) => document.querySelector(selector)?.setAttribute(name, value)
+
+/** Keeps the document head in step with the current route (src/site.ts). */
 function RouteEffects() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
-    const canonical = new URL(pathname, 'https://cheesecakelabs.dev').href
-    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href', canonical)
-    document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.setAttribute('content', canonical)
+    const canonical = new URL(pathname, siteOrigin).href
+    setAttribute('link[rel="canonical"]', 'href', canonical)
+    setAttribute('meta[property="og:url"]', 'content', canonical)
+
+    const route = routes.find((candidate) => candidate.path === pathname.replace(/\/$/, ''))
+    if (!route) return
+    document.title = route.title
+    setAttribute('meta[name="description"]', 'content', route.description)
+    setAttribute('meta[property="og:title"]', 'content', route.title)
+    setAttribute('meta[property="og:description"]', 'content', route.description)
+    setAttribute('link[rel="icon"]', 'href', import.meta.env.BASE_URL + route.favicon)
   }, [pathname])
   return null
 }
@@ -65,6 +78,7 @@ function App() {
             element={<Legal title="Terms & Conditions" other={{ to: '/mindshift/privacy', label: 'Privacy Policy' }} {...themeProps}><TermsBody /></Legal>}
           />
           <Route path="/cheesecake" element={<BrandPage brand={cheesecake} {...themeProps} />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
     </Router>

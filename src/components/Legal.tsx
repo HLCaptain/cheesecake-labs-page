@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import ThemeToggle, { type ThemeProps } from './ThemeToggle'
 
@@ -13,12 +13,6 @@ const footerLinkClass = 'text-xs text-muted hover:text-accent-text transition-co
 
 /** Page shell for the MindShift legal texts. */
 export default function Legal({ title, other, children, ...themeProps }: LegalProps) {
-  useEffect(() => {
-    document.title = `${title} — MindShift`
-    const link = document.querySelector<HTMLLinkElement>("link[rel='icon']")
-    if (link) link.href = '/favicon-mindshift.svg'
-  }, [title])
-
   const year = new Date().getFullYear()
 
   return (

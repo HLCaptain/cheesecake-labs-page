@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import type { Brand } from '../brand'
 import Contact from './Contact'
 import Features from './Features'
@@ -10,12 +9,6 @@ import type { ThemeProps } from './ThemeToggle'
 import Why from './Why'
 
 export default function BrandPage({ brand, ...themeProps }: { brand: Brand } & ThemeProps) {
-  useEffect(() => {
-    document.title = brand.title
-    const link = document.querySelector<HTMLLinkElement>("link[rel='icon']")
-    if (link) link.href = `/${brand.favicon}`
-  }, [brand])
-
   return (
     <div data-brand={brand.id}>
       <NavBar brand={brand} {...themeProps} />

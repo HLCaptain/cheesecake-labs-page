@@ -33,8 +33,6 @@ export interface Brand {
   /** The second part is drawn in the accent colour. */
   name: [string, string]
   emoji: string
-  title: string
-  favicon: string
   nav: NavLink[]
   footerNav: NavLink[]
   cta: string

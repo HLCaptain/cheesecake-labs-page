@@ -15,8 +15,6 @@ export const cheesecake: Brand = {
   id: 'cheesecake',
   name: ['CheeseCake ', 'Labs'],
   emoji: '🍰',
-  title: 'CheeseCake Labs — Next-Gen AI Development',
-  favicon: 'favicon.svg',
   nav: [
     { label: 'Features', href: '#features' },
     { label: 'How It Works', href: '#how-it-works' },

@@ -8,8 +8,6 @@ export const mindshift: Brand = {
   id: 'mindshift',
   name: ['Mind', 'Shift'],
   emoji: '🧠',
-  title: 'MindShift — Digital Wellbeing',
-  favicon: 'favicon-mindshift.svg',
   nav: [
     { label: 'Features', href: '#ms-features' },
     { label: 'How It Works', href: '#ms-how-it-works' },
