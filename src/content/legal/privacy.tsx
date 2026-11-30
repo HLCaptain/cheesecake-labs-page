@@ -17,7 +17,7 @@ export default function PrivacyBody() {
             href="https://play.google.com/store"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Google Play Store
           </a>
@@ -38,7 +38,7 @@ export default function PrivacyBody() {
         <p>
           The data controller responsible for your personal data is the developer of MindShift. For any
           privacy-related inquiries, please use the contact form on our{' '}
-          <Link to="/mindshift" className="text-accent hover:text-accent-hover underline underline-offset-2">
+          <Link to="/mindshift" className="text-accent-text hover:text-accent-text-hover underline underline-offset-2">
             website
           </Link>
           .
@@ -103,7 +103,7 @@ export default function PrivacyBody() {
             href="https://www.revenuecat.com/privacy/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             revenuecat.com/privacy
           </a>
@@ -264,7 +264,7 @@ export default function PrivacyBody() {
             href="https://play.google.com/store"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Google Play Store
           </a>
@@ -273,7 +273,7 @@ export default function PrivacyBody() {
             href="https://play.google.com/intl/en_us/about/play-terms/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Terms of Service
           </a>
@@ -282,7 +282,7 @@ export default function PrivacyBody() {
             href="https://policies.google.com/privacy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Google's Privacy Policy
           </a>
@@ -313,7 +313,7 @@ export default function PrivacyBody() {
           rights, please reach out to us through the{' '}
           <Link
             to="/mindshift"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             contact form
           </Link>{' '}

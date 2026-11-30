@@ -20,7 +20,7 @@ const socialLinks = [
   },
 ]
 
-const linkClass = 'text-muted hover:text-accent transition-colors duration-200'
+const linkClass = 'text-muted hover:text-accent-text transition-colors duration-200'
 const headingClass = 'text-xs font-semibold tracking-widest uppercase mb-4 text-ink'
 
 export default function Footer({ brand }: { brand: Brand }) {
@@ -41,7 +41,7 @@ export default function Footer({ brand }: { brand: Brand }) {
                 {brand.emoji}
               </span>
               <span className="font-semibold text-sm tracking-tight text-ink">
-                {brand.name[0]}<span className="text-accent">{brand.name[1]}</span>
+                {brand.name[0]}<span className="text-accent-text">{brand.name[1]}</span>
               </span>
             </a>
             <p className="text-sm leading-relaxed max-w-xs text-muted">{brand.blurb}</p>
@@ -79,7 +79,7 @@ export default function Footer({ brand }: { brand: Brand }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="w-11 h-11 rounded-lg flex items-center justify-center bg-surface border border-line text-muted hover:text-accent hover:bg-accent/10 transition-all duration-200"
+                  className="w-11 h-11 rounded-lg flex items-center justify-center bg-surface border border-line text-muted hover:text-accent-text hover:bg-accent/10 transition-all duration-200"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d={social.path} />

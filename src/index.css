@@ -16,7 +16,10 @@
   --color-accent-hover: #2dd4bf;
   --color-accent-dark: #0d9488;
   --color-accent-darker: #0f766e;
-  --color-on-accent: #fff;
+  /* Accent as a text or icon colour; darker in the light theme to keep 4.5:1. */
+  --color-accent-text: #14b8a6;
+  --color-accent-text-hover: #2dd4bf;
+  --color-on-accent: #0a0a0f;
 
   /* Tailwind 3 reds, which the form error states were designed with. */
   --color-red-400: #f87171;
@@ -31,6 +34,8 @@
   --color-ink: #111827;
   --color-muted: #374151;
   --color-line: rgba(17, 24, 39, 0.12);
+  --color-accent-text: #0f766e;
+  --color-accent-text-hover: #115e59;
   --scrollbar-track: #f3f4f6;
   --scrollbar-thumb: #d1d5db;
   --selection-bg: rgba(245, 158, 11, 0.25);
@@ -41,7 +46,8 @@
   --color-accent-hover: #fbbf24;
   --color-accent-dark: #d97706;
   --color-accent-darker: #b45309;
-  --color-on-accent: #0a0a0f;
+  --color-accent-text: #f59e0b;
+  --color-accent-text-hover: #fbbf24;
 }
 
 @layer base {
@@ -71,7 +77,9 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-page);
@@ -82,6 +90,12 @@
     color: var(--color-ink);
     overflow-x: hidden;
     transition: background-color 0.2s ease-out, color 0.2s ease-out;
+  }
+
+  /* One keyboard focus ring for links, buttons and form fields. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -118,30 +132,29 @@
   }
 }
 
-/* Sections fade up once when they scroll into view (useReveal adds .visible). */
-.animate-on-scroll {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-  will-change: transform, opacity;
-}
+/* Entrance motion is opt-in: with reduced motion everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Sections fade up once when they scroll into view (useReveal adds .visible). */
+  .animate-on-scroll {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    will-change: transform, opacity;
+  }
 
-.animate-on-scroll.visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
+  /* Hero content fades up in sequence on load. */
+  .hero-fade-up {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    will-change: transform, opacity;
+  }
 
-/* Hero entrance animation */
-.hero-fade-up {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-  will-change: transform, opacity;
-}
-
-.hero-fade-up.visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+  .animate-on-scroll.visible,
+  .hero-fade-up.visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* Stagger delays. Unlayered on purpose: the transition shorthands above would reset Tailwind's delay utilities. */
@@ -150,11 +163,3 @@
 .delay-300 { transition-delay: 300ms; }
 .delay-400 { transition-delay: 400ms; }
 .delay-500 { transition-delay: 500ms; }
-
-/* Input focus ring */
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4);
-}

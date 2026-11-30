@@ -14,7 +14,7 @@ export default function TermsBody() {
             href="https://play.google.com/store"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Google Play Store
           </a>
@@ -89,7 +89,7 @@ export default function TermsBody() {
           Your use of the App is also governed by our{' '}
           <Link
             to="/mindshift/privacy"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Privacy Policy
           </Link>
@@ -119,7 +119,7 @@ export default function TermsBody() {
               href="https://play.google.com/store"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-accent hover:text-accent-hover underline underline-offset-2"
+              className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
             >
               Google Play
             </a>{' '}
@@ -227,7 +227,7 @@ export default function TermsBody() {
             href="https://play.google.com/intl/en_us/about/play-terms/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             Google Play Terms of Service
           </a>
@@ -285,7 +285,7 @@ export default function TermsBody() {
           If you have any questions about these Terms, please reach out to us through the{' '}
           <Link
             to="/mindshift"
-            className="text-accent hover:text-accent-hover underline underline-offset-2"
+            className="text-accent-text hover:text-accent-text-hover underline underline-offset-2"
           >
             contact form
           </Link>{' '}

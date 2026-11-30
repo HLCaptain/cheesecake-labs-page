@@ -166,7 +166,7 @@ export const mindshift: Brand = {
     note: (
       <>
         No spam — ever. See our{' '}
-        <Link to="/mindshift/privacy" className="text-accent hover:text-accent-hover underline underline-offset-2">
+        <Link to="/mindshift/privacy" className="text-accent-text hover:text-accent-text-hover underline underline-offset-2">
           Privacy Policy
         </Link>
         .

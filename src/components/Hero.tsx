@@ -2,7 +2,7 @@ import { useEffect, useRef, type PointerEvent } from 'react'
 import type { Brand } from '../brand'
 import { scrollToSection } from '../scroll'
 
-const buttonClass = 'px-6 py-3.5 rounded-xl font-semibold text-sm active:scale-95 transition-all duration-200 min-w-[180px]'
+const buttonClass = 'px-6 py-3.5 rounded-xl font-semibold text-sm motion-safe:active:scale-95 transition-all duration-200 min-w-[180px]'
 
 export default function Hero({ badge, title, text, primary, secondary, scene: createScene }: Brand['hero']) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -14,7 +14,8 @@ export default function Hero({ badge, title, text, primary, secondary, scene: cr
     const canvas = canvasRef.current
     const section = sectionRef.current
     const ctx = canvas?.getContext('2d')
-    if (!canvas || !section || !ctx) return
+    // The scenes never stop moving, so reduced motion gets a plain background.
+    if (!canvas || !section || !ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const scene = createScene()
     let width = 0
@@ -75,13 +76,13 @@ export default function Hero({ badge, title, text, primary, secondary, scene: cr
 
       <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
         <div className="hero-fade-up mb-6">
-          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-accent/10 border border-accent/20 text-accent tracking-wide">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-hover animate-pulse" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-accent/10 border border-accent/20 text-accent-text tracking-wide">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-hover motion-safe:animate-pulse" aria-hidden="true" />
             {badge}
           </span>
         </div>
 
-        <h1 className="hero-fade-up text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] sm:leading-none mb-6 text-ink">
+        <h1 tabIndex={-1} className="hero-fade-up text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08] sm:leading-none mb-6 text-ink outline-hidden">
           {title}
         </h1>
 

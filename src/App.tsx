@@ -45,6 +45,14 @@ function App() {
     <Router>
       <RouteEffects />
       <div className="min-h-screen font-sans bg-page text-ink transition-colors duration-200">
+        {/* A plain #anchor would replace the route when the hash is the route, so focus moves by script. */}
+        <a
+          href="#content"
+          onClick={(e) => { e.preventDefault(); document.querySelector('h1')?.focus() }}
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-surface focus:text-ink"
+        >
+          Skip to content
+        </a>
         <Routes>
           <Route path="/" element={<Navigate to="/mindshift" replace />} />
           <Route path="/mindshift" element={<BrandPage brand={mindshift} {...themeProps} />} />

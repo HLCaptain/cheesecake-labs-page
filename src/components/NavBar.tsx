@@ -4,7 +4,7 @@ import type { Brand } from '../brand'
 import { scrollToSection, scrollToTop } from '../scroll'
 import ThemeToggle, { type ThemeProps } from './ThemeToggle'
 
-const linkClass = 'text-sm text-muted hover:text-accent transition-colors duration-200'
+const linkClass = 'text-sm text-muted hover:text-accent-text transition-colors duration-200'
 const underline = <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-accent transition-all duration-300 group-hover:w-full" />
 const ctaClass = 'px-4 py-2 text-sm font-medium rounded-lg bg-accent text-on-accent hover:bg-accent-hover transition-all duration-200'
 
@@ -45,7 +45,7 @@ export default function NavBar({ brand, ...themeProps }: { brand: Brand } & Them
             {brand.emoji}
           </span>
           <span className="truncate font-semibold text-sm tracking-tight text-ink">
-            {brand.name[0]}<span className="text-accent">{brand.name[1]}</span>
+            {brand.name[0]}<span className="text-accent-text">{brand.name[1]}</span>
           </span>
         </a>
 
@@ -69,7 +69,7 @@ export default function NavBar({ brand, ...themeProps }: { brand: Brand } & Them
 
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle {...themeProps} />
-          <a href={contact} onClick={go(contact)} className={`${ctaClass} active:scale-95`}>
+          <a href={contact} onClick={go(contact)} className={`${ctaClass} motion-safe:active:scale-95`}>
             {brand.cta}
           </a>
         </div>
@@ -92,6 +92,7 @@ export default function NavBar({ brand, ...themeProps }: { brand: Brand } & Them
 
       {/* Mobile menu */}
       <div
+        inert={!menuOpen}
         className={`md:hidden bg-surface border-t border-line transition-all duration-300 overflow-hidden ${
           menuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
         }`}

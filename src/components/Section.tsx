@@ -3,7 +3,7 @@ import { useReveal } from '../hooks/useReveal'
 
 export function Badge({ className = 'mb-4', children }: { className?: string; children: ReactNode }) {
   return (
-    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium bg-accent/10 border border-accent/20 text-accent tracking-wide uppercase ${className}`}>
+    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium bg-accent/10 border border-accent/20 text-accent-text tracking-wide uppercase ${className}`}>
       {children}
     </span>
   )
@@ -12,7 +12,7 @@ export function Badge({ className = 'mb-4', children }: { className?: string; ch
 /** Card surface shared by feature, step, reason and form cards. */
 export const cardClass = 'rounded-2xl bg-surface border border-line'
 /** Accent-tinted square that holds a card's icon. */
-export const iconBoxClass = 'w-12 h-12 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center text-accent group-hover:bg-accent/15 group-hover:border-accent/25 transition-all duration-300'
+export const iconBoxClass = 'w-12 h-12 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center text-accent-text group-hover:bg-accent/15 group-hover:border-accent/25 transition-all duration-300'
 
 interface SectionProps {
   id: string

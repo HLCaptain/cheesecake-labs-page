@@ -20,7 +20,7 @@ export default function Why({ id, cards, quote, attribution, ...header }: Brand[
       <div className="animate-on-scroll delay-500 relative max-w-2xl mx-auto text-center">
         <div className={`p-8 ${cardClass}`}>
           <p className="text-lg italic leading-relaxed mb-4 text-ink">{quote}</p>
-          <p className="text-sm font-medium text-accent">{attribution}</p>
+          <p className="text-sm font-medium text-accent-text">{attribution}</p>
         </div>
       </div>
     </Section>

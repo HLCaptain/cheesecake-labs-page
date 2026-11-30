@@ -27,13 +27,13 @@ function validate(data: FormData, descriptionError: string): FormErrors {
   return errors
 }
 
-const softButtonClass = 'mt-4 px-5 py-2.5 text-sm font-medium rounded-lg bg-accent/10 border border-accent/20 text-accent hover:bg-accent/20 transition-colors duration-200'
+const softButtonClass = 'mt-4 px-5 py-2.5 text-sm font-medium rounded-lg bg-accent/10 border border-accent/20 text-accent-text hover:bg-accent/20 transition-colors duration-200'
 
 /** Shown in place of the form after a send succeeded or failed. */
 function Result({ ok, title, text, action, onReset }: { ok: boolean; title: string; text: string; action: string; onReset: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center gap-4">
-      <div className={`w-16 h-16 rounded-full border flex items-center justify-center mb-2 ${ok ? 'bg-accent/10 border-accent/20 text-accent' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
+      <div className={`w-16 h-16 rounded-full border flex items-center justify-center mb-2 ${ok ? 'bg-accent/10 border-accent/20 text-accent-text' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
         <Icon className="w-8 h-8">
           {ok ? <path d="M20 6L9 17l-5-5" /> : (
             <>
@@ -122,7 +122,7 @@ export default function Contact({ id, badge, title, lead, fieldPrefix, bullets, 
   const field = (name: FieldName, label: string, input: ReactNode, className?: string) => (
     <div className={className}>
       <label htmlFor={fieldPrefix + name} className="block text-xs font-medium mb-1.5 uppercase tracking-wide text-muted">
-        {label} <span className="text-accent">*</span>
+        {label} <span className="text-accent-text">*</span>
       </label>
       {input}
       {touched[name] && errors[name] && (
@@ -145,7 +145,7 @@ export default function Contact({ id, badge, title, lead, fieldPrefix, bullets, 
             {bullets.map((item) => (
               <li key={item} className="flex items-center gap-3 text-sm text-muted">
                 <span className="w-5 h-5 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0" aria-hidden="true">
-                  <svg className="w-2.5 h-2.5 text-accent" viewBox="0 0 10 10" fill="none">
+                  <svg className="w-2.5 h-2.5 text-accent-text" viewBox="0 0 10 10" fill="none">
                     <path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
@@ -188,7 +188,7 @@ export default function Contact({ id, badge, title, lead, fieldPrefix, bullets, 
                 >
                   {formState === 'submitting' ? (
                     <>
-                      <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <svg className="w-4 h-4 motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
