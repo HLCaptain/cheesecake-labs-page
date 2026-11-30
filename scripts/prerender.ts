@@ -12,7 +12,7 @@ function withRouteMeta(html: string, route: RouteMeta): string {
     [/(<title>)[^<]*(<\/title>)/, route.title],
     [/(<meta name="description" content=")[^"]*(")/, route.description],
     [/(<meta property="og:title" content=")[^"]*(")/, route.title],
-    [/(<meta property="og:description" content=")[^"]*(")/, route.description],
+    [/(<meta property="og:description" content=")[^"]*(")/, route.ogDescription ?? route.description],
     [/(<meta property="og:url" content=")[^"]*(")/, url],
     [/(<link rel="canonical" href=")[^"]*(")/, url],
     [/(<link rel="icon" type="image\/svg\+xml" href=")[^"]*(")/, `/${route.favicon}`],

@@ -8,6 +8,8 @@ export interface RouteMeta {
   path: string
   title: string
   description: string
+  /** Link-preview text, when it differs from the description. */
+  ogDescription?: string
   /** File in public/. */
   favicon: string
   keywords?: string
@@ -36,6 +38,7 @@ export const routes: RouteMeta[] = [
     path: '/cheesecake',
     title: 'CheeseCake Labs — Next-Gen AI Development',
     description: 'CheeseCake Labs — AI-powered outsourcing for enterprise frontend and app development. Ship beautiful products faster with our AI agents and elite developers.',
+    ogDescription: 'Accelerate your product development with AI agents and elite human developers.',
     favicon: 'favicon.svg',
     keywords: 'AI development, enterprise software, frontend development, outsourcing, React, mobile apps',
   },

@@ -27,7 +27,7 @@ function RouteEffects() {
     document.title = route.title
     setAttribute('meta[name="description"]', 'content', route.description)
     setAttribute('meta[property="og:title"]', 'content', route.title)
-    setAttribute('meta[property="og:description"]', 'content', route.description)
+    setAttribute('meta[property="og:description"]', 'content', route.ogDescription ?? route.description)
     setAttribute('link[rel="icon"]', 'href', import.meta.env.BASE_URL + route.favicon)
   }, [pathname])
   return null
