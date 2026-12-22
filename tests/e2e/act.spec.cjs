@@ -101,7 +101,8 @@ test.describe('reduced motion', () => {
     await page.goto(entry('/'))
     await expect(again(page)).toBeEnabled({ timeout: 15_000 })
     const canvas = page.locator('.backdrop canvas')
-    await page.waitForTimeout(400)
+    // A headless browser with a graphics card drops its first context after a moment and gives it back a second later.
+    await page.waitForTimeout(2000)
     const first = await canvas.screenshot()
     await page.waitForTimeout(500)
     expect(first.equals(await canvas.screenshot())).toBe(true)
@@ -141,8 +142,11 @@ for (const [width, height] of [[320, 568], [390, 660], [390, 844], [430, 932], [
       }
     })
     expect(found.sideways).toBe(0)
-    // Both title lines measure the content width: never cut off, never short.
-    for (const line of found.lines) expect(Math.abs(line - found.content)).toBeLessThan(found.content * 0.02)
+    // Both title lines fill a phone held upright, and never run past the edge anywhere.
+    for (const line of found.lines) {
+      expect(line).toBeLessThan(found.content * 1.01)
+      if (height > width * 1.6) expect(line).toBeGreaterThan(found.content * 0.98)
+    }
     expect(Math.abs(found.left[0] - found.left[1])).toBeLessThan(1)
     for (const [name, size] of found.targets) expect(size, name).toBeGreaterThanOrEqual(44)
   })

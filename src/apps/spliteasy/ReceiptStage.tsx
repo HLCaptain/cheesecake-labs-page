@@ -31,7 +31,7 @@ export default function ReceiptStage({ backdrop, pegs, children }: {
     let made: ReceiptControl | null = null
     // Legal pages never load the drawing code, and a browser that cannot run it keeps the plain receipt.
     import('./control').then(async ({ createReceipt }) => {
-      await Promise.all([document.fonts.load('600 16px "Instrument Sans Variable"'), document.fonts.load('800 24px "Anybody Variable"')]).catch(() => {})
+      await document.fonts.load('500 16px "Lexend Deca Variable"').catch(() => {})
       if (gone || !backdrop.current || !slot.current || !grip.current) return
       made = createReceipt({
         backdrop: backdrop.current,

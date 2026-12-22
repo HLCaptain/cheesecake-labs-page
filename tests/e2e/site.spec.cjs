@@ -154,3 +154,13 @@ test('a published build holds no sketches', () => {
     if (file.endsWith('.js')) expect(readFileSync(`${dist}/assets/${file}`, 'utf8')).not.toContain('/sketch')
   }
 })
+
+test('the page blurs under the header only once it has moved', async ({ page }) => {
+  await page.goto(entry('/'))
+  const header = page.locator('.studio-header')
+  await expect(header).toHaveAttribute('data-over', 'false')
+  await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }))
+  await expect(header).toHaveAttribute('data-over', 'true')
+  await expect(header).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.edge i').last()).toHaveCSS('opacity', '1')
+})

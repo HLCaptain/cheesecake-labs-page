@@ -1,11 +1,10 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/anybody/wdth.css';
-@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/lexend-deca/wght.css';
 @import './tokens.css';
 
 /* Dark theme and the MindShift accent are the defaults; the selectors below override them. */
 @theme static {
-  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-sans: 'Lexend Deca Variable', system-ui, sans-serif;
 
   --color-page: #0a0a0f;
   --color-alt: #0d0d14;

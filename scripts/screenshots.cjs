@@ -68,7 +68,7 @@ async function open(browser, theme, size, path) {
   await page.reload()
   await page.locator('h1').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
-  if (!(await page.evaluate(() => document.fonts.check('16px "Instrument Sans Variable"')))) console.warn(`font not loaded: ${path}`)
+  if (!(await page.evaluate(() => document.fonts.check('16px "Lexend Deca Variable"')))) console.warn(`font not loaded: ${path}`)
   // Scroll through once so every reveal-on-scroll section has fired.
   const height = await page.evaluate(() => document.documentElement.scrollHeight)
   for (let y = 0; y < height; y += sizes[size].height / 2) {

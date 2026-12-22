@@ -136,7 +136,7 @@ export class ReceiptAct implements Act {
   }
 
   field() {
-    return { parted: this.progress, seam: this.left + this.tear.at(this.tear.height * 0.5) }
+    return { parted: Math.min(1, this.progress * 6), seam: this.left + this.tear.at(this.tear.height * 0.5), tip: this.top + this.tear.tip }
   }
 
   get lines() {

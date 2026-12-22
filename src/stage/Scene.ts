@@ -10,6 +10,8 @@ export interface FieldState {
   parted: number
   /** Where the two sides meet, in CSS pixels from the left. */
   seam: number
+  /** Down to here the colours are still stirred, in CSS pixels from the top; below it they part. Everywhere when left out. */
+  tip?: number
 }
 
 export interface Act {
@@ -35,8 +37,8 @@ void main() {
 
 const fieldShader = `
 in vec2 uv; out vec4 color;
-uniform vec2 size; uniform float time, parted, seam;
-uniform vec3 you, youLight, ben, benLight;
+uniform vec2 size; uniform float time, parted, seam, tip;
+uniform vec3 you, youLight, youGlow, ben, benLight, benGlow, ground;
 vec2 grid(vec2 p) {
   uvec2 q = uvec2(ivec2(p) + 32768);
   uint h = q.x * 1597334677u ^ q.y * 3812015801u;
@@ -53,18 +55,23 @@ float noise(vec2 p) {
 float fbm(vec2 p) { return noise(p) * .68 + noise(p * 1.9 + 7.1) * .32; }
 void main() {
   vec2 px = vec2(uv.x, 1. - uv.y) * size;
-  vec2 p = px / (420. + size.x * .12);
+  float down = px.y / size.y;
+  vec2 p = px / (500. + size.x * .34);
   float t = time * .045;
   vec2 q = vec2(fbm(p + vec2(t, 0.)), fbm(p + vec2(5.2, 1.3 - t)));
   vec2 r = vec2(fbm(p + 2.4 * q + vec2(1.7, 9.2 + t)), fbm(p + 2.4 * q + vec2(8.3 - t, 2.8)));
   float swirl = fbm(p * .7 + 2.2 * r);
-  float stirred = (swirl - .5) * 9.;
-  float sides = (px.x - seam) / max(size.x * .13, 50.) + (swirl - .5) * 1.7;
-  float side = smoothstep(-1., 1., mix(stirred, sides, parted));
-  vec3 left = mix(you, youLight, smoothstep(.3, .72, r.x));
-  vec3 right = mix(ben, benLight, smoothstep(.3, .72, r.y));
+  float stirred = (swirl - .5) * 5.5;
+  // The join comes into focus from the foot of the page upwards: sharp where the hand works, soft under the title.
+  float blurred = mix(max(size.x * .09, 34.), size.x * .55, smoothstep(.95, .1, down));
+  float sides = (px.x - seam) / blurred + (swirl - .5) * 1.5;
+  float reach = parted * smoothstep(tip - size.y * .28, tip + size.y * .04, px.y);
+  float side = smoothstep(-1., 1., mix(stirred, sides, reach));
+  vec3 left = mix(mix(you, youLight, smoothstep(.3, .68, r.x)), youGlow, smoothstep(.5, .72, q.y));
+  vec3 right = mix(mix(ben, benLight, smoothstep(.3, .68, r.y)), benGlow, smoothstep(.5, .72, q.x));
   // Mixed as light, not as paint: the join between two bright colours must not turn grey.
-  color = vec4(sqrt(mix(left * left, right * right, side)), 1.);
+  vec3 light = sqrt(mix(left * left, right * right, side));
+  color = vec4(mix(light, ground, smoothstep(.8, 1., down)), 1.);
 }`
 
 const blurShader = `
@@ -143,7 +150,7 @@ export class Scene {
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     this.cleanup.push(() => seen.disconnect(), () => theme.disconnect())
     // A phone may take the graphics context away in the background; the owner builds a new scene when it returns.
-    this.listen(canvas, 'webglcontextlost', (event) => { event.preventDefault(); this.act = null })
+    this.listen(canvas, 'webglcontextlost', (event) => { event.preventDefault(); this.act = null; canvas.hidden = true })
     this.listen(canvas, 'webglcontextrestored', onLost)
     this.recolor()
     this.colors = { ...this.goal }
@@ -178,7 +185,7 @@ export class Scene {
   }
 
   private recolor() {
-    for (const name of ['you', 'you-light', 'ben', 'ben-light', 'shadow', 'paper']) this.goal[name] = readColor(this.canvas, `--${name}`)
+    for (const name of ['you', 'you-light', 'you-glow', 'ben', 'ben-light', 'ben-glow', 'ground', 'shadow', 'paper']) this.goal[name] = readColor(this.canvas, `--${name}`)
     this.strength = Number(getComputedStyle(this.canvas).getPropertyValue('--shadow-strength')) || 0.3
     this.act?.recolor()
   }
@@ -226,7 +233,7 @@ export class Scene {
   private draw() {
     const { gl, programs, act } = this
     if (!act || gl.isContextLost()) return
-    const { parted, seam } = act.field()
+    const { parted, seam, tip = -this.height } = act.field()
     act.prepare()
     gl.disable(gl.BLEND)
 
@@ -236,7 +243,8 @@ export class Scene {
     gl.uniform1f(programs.field.uniform('time'), this.time)
     gl.uniform1f(programs.field.uniform('parted'), parted)
     gl.uniform1f(programs.field.uniform('seam'), seam)
-    for (const [name, token] of [['you', 'you'], ['youLight', 'you-light'], ['ben', 'ben'], ['benLight', 'ben-light']])
+    gl.uniform1f(programs.field.uniform('tip'), tip)
+    for (const [name, token] of [['you', 'you'], ['youLight', 'you-light'], ['youGlow', 'you-glow'], ['ben', 'ben'], ['benLight', 'ben-light'], ['benGlow', 'ben-glow'], ['ground', 'ground']])
       gl.uniform3fv(programs.field.uniform(name), this.colors[token])
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 

@@ -29,8 +29,7 @@ interface Line {
   split: number
 }
 
-const text = '"Instrument Sans Variable", system-ui, sans-serif'
-const display = '"Anybody Variable", "Arial Black", sans-serif'
+const face = '"Lexend Deca Variable", system-ui, sans-serif'
 
 export class Paper {
   readonly canvas = document.createElement('canvas')
@@ -91,7 +90,7 @@ export class Paper {
     const { context: c, place, colors, ratio } = this
     const { width, height, first, line, sums } = place
     const side = Math.max(16, width * 0.06)
-    const size = Math.min(18, Math.max(15, width * 0.053))
+    const size = Math.min(17, Math.max(14, width * 0.049))
     this.dirty = false
     c.setTransform(ratio, 0, 0, ratio, 0, 0)
     c.fillStyle = colors.paper
@@ -109,15 +108,15 @@ export class Paper {
     }
 
     const sum = bill.dishes.reduce((total, dish) => total + dish.cents, 0)
-    write(bill.place, side, 38, `500 ${size - 2}px ${text}`, 'left', 1, colors.soft)
-    write(money(sum), width - side, 38, `500 ${size - 2}px ${text}`, 'right', 1, colors.soft)
+    write(bill.place, side, 38, `400 ${size - 2}px ${face}`, 'left', 1, colors.soft)
+    write(money(sum), width - side, 38, `400 ${size - 2}px ${face}`, 'right', 1, colors.soft)
 
     bill.dishes.forEach((dish, i) => {
       const { split, shown } = this.lines[i]
       const y = first + line * (i + 0.5)
       // The seam runs at a slant: text keeps clear of the closest point beside its own line.
       const beside = [-0.5, 0, 0.5].map((k) => seamAt(y + size * k))
-      const plain = `600 ${size}px ${text}`
+      const plain = `500 ${size}px ${face}`
       write(dish.name, side, y, plain, 'left', 1 - split)
       write(money(dish.cents).slice(1), width - side, y, plain, 'right', 1 - split)
       if (split <= 0.01 || !shown) return
@@ -142,8 +141,8 @@ export class Paper {
     c.fillRect(0, sums, seam, height - sums)
     c.fillStyle = colors.ben
     c.fillRect(seam, sums, width - seam, height - sums)
-    const big = `800 ${Math.min(27, width * 0.082)}px ${display}`
-    const small = `600 ${size - 1}px ${text}`
+    const big = `700 ${Math.min(27, width * 0.082)}px ${face}`
+    const small = `600 ${size - 1}px ${face}`
     write('You', side, sums + 22, small, 'left', 1)
     write(money(Math.round(this.counted.you)), side, sums + 48, big, 'left', 1)
     write('Ben', width - side, sums + 22, small, 'right', 1)

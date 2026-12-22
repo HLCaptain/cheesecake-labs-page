@@ -13,9 +13,9 @@ export default function Landing() {
 
   return (
     <div className="studio">
+      <StudioHeader />
       <div className="opening">
         <div ref={backdrop} className="backdrop" aria-hidden="true" />
-        <StudioHeader />
         <main className="stage">
           <h1 tabIndex={-1} className="statement">
             <span className="statement-line statement-one">Small apps.</span>{' '}

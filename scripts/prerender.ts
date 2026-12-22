@@ -75,9 +75,9 @@ export function prerender(historyRouting: boolean): Plugin {
     // The text font starts loading with the page instead of after the styles, so words do not jump.
     transformIndexHtml: {
       order: 'post',
-      handler: (html, { bundle }) => html.replace('</title>', () => `</title>${preload(Object.keys(bundle ?? {}), 'instrument-sans-latin-wght', historyRouting ? '/' : './')}`),
+      handler: (html, { bundle }) => html.replace('</title>', () => `</title>${preload(Object.keys(bundle ?? {}), 'lexend-deca-latin-wght', historyRouting ? '/' : './')}`),
     },
-    async writeBundle(_, bundle) {
+    async writeBundle() {
       const pages = [home, ...routes]
       const urls = pages.filter((route) => !route.canonical).map(({ path }) => `  <url><loc>${siteOrigin}${path}</loc></url>`)
       writeFileSync(
@@ -95,11 +95,7 @@ export function prerender(historyRouting: boolean): Plugin {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(
           file,
-          body
-            ? html
-                .replace('</title>', () => `</title>${preload(Object.keys(bundle), 'anybody-latin-wdth', '/')}`)
-                .replace('<div id="root"></div>', () => `<div id="root" data-page="${route.path}">${body}</div>`)
-            : html,
+          body ? html.replace('<div id="root"></div>', () => `<div id="root" data-page="${route.path}">${body}</div>`) : html,
         )
       }
     },

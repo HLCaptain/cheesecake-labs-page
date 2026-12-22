@@ -14,8 +14,10 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   height: max(100svh, 36rem);
+  margin-top: -3.5rem;
+  padding-top: 3.5rem;
   overflow: clip;
 }
 
@@ -24,14 +26,20 @@
   inset: 0;
   z-index: -1;
   /* The field's two colours, for the moment before it is drawn and for browsers that cannot draw it. */
-  background: linear-gradient(100deg, var(--you), var(--you-light) 40%, var(--ben-light) 60%, var(--ben));
+  background:
+    linear-gradient(#0000 80%, var(--ground)),
+    radial-gradient(90% 60% at 0% 70%, var(--you), #0000),
+    radial-gradient(90% 60% at 100% 80%, var(--ben), #0000),
+    radial-gradient(100% 50% at 80% 5%, var(--you-glow), #0000),
+    linear-gradient(100deg, var(--you-light), var(--ben-light));
 }
 
 .backdrop canvas {
   display: block;
   width: 100%;
   height: 100%;
-  animation: appear 0.6s ease-out;
+
+  @media (prefers-reduced-motion: no-preference) { animation: appear 0.6s ease-out; }
 }
 
 @keyframes appear {
@@ -39,8 +47,9 @@
 }
 
 .studio-header {
-  position: relative;
-  z-index: 3;
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -48,8 +57,22 @@
   padding-inline: var(--gutter);
 }
 
+.page-top { position: absolute; top: 0; width: 1px; height: 0.5rem; }
+
+/* Progressive blur: four overlapping bands, each stronger than the one below it, over a veil of the ground colour. */
+.edge { position: absolute; inset: 0 0 auto; z-index: -1; height: 6rem; pointer-events: none; }
+.edge i, .edge::before { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease-out; }
+.edge::before { content: ''; background: linear-gradient(var(--ground) 35%, #0000); }
+.edge i:nth-child(1) { backdrop-filter: blur(1px); mask-image: linear-gradient(#000 70%, #0000); }
+.edge i:nth-child(2) { backdrop-filter: blur(3px); mask-image: linear-gradient(#000 48%, #0000 78%); }
+.edge i:nth-child(3) { backdrop-filter: blur(7px); mask-image: linear-gradient(#000 26%, #0000 56%); }
+.edge i:nth-child(4) { backdrop-filter: blur(14px); mask-image: linear-gradient(#000 6%, #0000 36%); }
+[data-over='true'] > .edge i { opacity: 1; }
+[data-over='true'] > .edge::before { opacity: 0.88; }
+
 .studio-name {
-  font: 800 1.125rem/1 var(--font-display);
+  font: 600 1.0625rem/1 var(--font-text);
+  letter-spacing: -0.02em;
   padding-block: 0.875rem;
 }
 
@@ -62,56 +85,52 @@
 }
 
 .quiet-link {
+  font-size: 0.9375rem;
   display: grid;
   place-items: center;
   min-height: 2.75rem;
   padding-inline: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .stage {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   min-height: 0;
 }
 
 /*
- * The statement always fills the full width in two lines. The letters get wider,
- * not the lines longer: each step pairs a letter width with the size at which
- * both lines measure exactly the content width (ratios measured in the font).
+ * The statement is as big as the screen allows: each of its two lines fills the
+ * width of a phone (the divisors are the lines' lengths measured in the font).
  */
 .statement {
-  --fit: 3.972;
-  --one: 66%;
-  --two: 58.5%;
+  --room: calc(100cqw - 2 * var(--gutter));
   position: relative;
   z-index: 2;
   padding: 0.25rem var(--gutter) 0;
-  font: 800 calc((100cqw - 2 * var(--gutter)) / var(--fit)) / 0.86 var(--font-display);
-  letter-spacing: -0.02em;
+  font-family: var(--font-text);
+  font-weight: 700;
+  line-height: 0.98;
   outline: none;
   pointer-events: none;
 }
 
 .statement-line {
   display: block;
+  width: max-content;
+  font-size: min(var(--room) / var(--length), var(--most));
+  letter-spacing: -0.05em;
   white-space: nowrap;
 }
 
-.statement-one { font-stretch: var(--one); }
-.statement-two { font-stretch: var(--two); }
+.statement { --most: 17svh; }
+.statement-one { --length: 5.4; }
+.statement-two { --length: 6.4; }
 .statement-two > span { display: inline-block; will-change: transform; }
 
+/* Not a phone held upright: both lines in one size. */
 @media (min-aspect-ratio: 5 / 8) {
-  .statement { --fit: 5.5; --one: 90%; --two: 78.75%; }
-}
-
-@media (min-aspect-ratio: 5 / 4) {
-  .statement { --fit: 7.543; --one: 122%; --two: 105.75%; }
-}
-
-@media (min-aspect-ratio: 9 / 5) {
-  .statement { --fit: 9.327; --one: 150%; --two: 129.5%; }
+  .statement-one { --length: 6.4; }
 }
 
 .act-slot {
@@ -120,6 +139,9 @@
   /* The receipt starts behind the feet of the letters it hangs from. */
   margin: -0.55rem var(--gutter) 2.25rem;
 }
+
+/* Light letters would vanish on the paper: at night it hangs just below their feet. */
+[data-theme='dark'] .act-slot { margin-top: 0; }
 
 .grip {
   position: absolute;
@@ -174,7 +196,12 @@
 
 .app-line strong {
   display: block;
-  font: 800 1.1875rem/1.15 var(--font-display);
+  font: 700 1.1875rem/1.15 var(--font-text);
+}
+
+@container (max-width: 22rem) {
+  .app-line { gap: 0.5rem; }
+  .app-line .open-app { padding-inline: 1rem; }
 }
 
 .app-mark {
@@ -187,8 +214,7 @@
 .app-mark-letter {
   background: linear-gradient(150deg, var(--raised), var(--you-mark));
   color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -267,7 +293,7 @@
   padding: 0.35rem 0.75rem;
 }
 
-.plain-sum { margin-top: 0.5rem; font-weight: 800; }
+.plain-sum { margin-top: 0.5rem; font-weight: 700; }
 .plain-sum[data-person='you'] { background: var(--you-mark); }
 .plain-sum[data-person='ben'] { background: var(--ben-mark); }
 
@@ -286,7 +312,7 @@
   padding: 4rem var(--gutter) 2rem;
 }
 
-.studio-footer h2 { font: 800 1.5rem/1.1 var(--font-display); }
+.studio-footer h2 { font: 700 1.5rem/1.1 var(--font-text); }
 .studio-footer li a { display: inline-block; padding-block: 0.6875rem; font-weight: 500; }
 .studio-footer li a:hover, .quiet-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 .studio-footer ul { margin-top: 0.5rem; }
