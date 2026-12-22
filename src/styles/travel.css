@@ -1,0 +1,50 @@
+/*
+ * Changes of page: same-document view transitions (src/travel/travel.ts). The field, the head's
+ * other parts (fg) and the app's name have a transition name only for the change that needs
+ * them. The name and the field move on the 380 spring; the parts that change cross-fade, both
+ * alphas over the first 35 %, summing to one.
+ */
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--spring); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.175s; animation-timing-function: linear; }
+
+/* A named header stays above the parts that move. In a plain dissolve it stays in the page's own
+   picture instead: a named element is cut off from the page behind it, and its blur would have nothing to blur. */
+html:is(.vt-field, .vt-row, .vt-dial) .bar { view-transition-name: bar; }
+
+/* A soft field may stretch; type may not. The new field is there from the first frame, the old one steps aside. */
+::view-transition-old(field), ::view-transition-new(field) { width: 100%; height: 100%; object-fit: fill; }
+::view-transition-new(field) { animation: none; }
+::view-transition-old(field) { animation-duration: 0.12s; }
+
+/* From a row: the field blooms out of the row's icon. The mask lags the box, so its edges stay soft while it grows. */
+html.vt-row::view-transition-new(field), html.vt-row::view-transition-old(field) {
+  mask: radial-gradient(closest-side, #000 62%, #0000) center / 320% 320% no-repeat;
+}
+html.vt-row::view-transition-new(field) { animation: bloom 0.55s cubic-bezier(0.55, 0, 0.8, 0.3) both; }
+html.vt-row::view-transition-old(field) { animation: bloom 0.45s cubic-bezier(0.2, 0.7, 0.45, 1) reverse both; }
+html.vt-return::view-transition-old(field) { animation: bloom 0.45s cubic-bezier(0.2, 0.7, 0.45, 1) reverse both, step-out 0.5s linear both; }
+@keyframes bloom {
+  from { mask-size: 30% 30%; }
+  to { mask-size: 320% 320%; }
+}
+@keyframes step-out {
+  0%, 45% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Type stays above an app's panel while it moves past it. */
+::view-transition-group(name) { z-index: 3; }
+::view-transition-group(line), ::view-transition-group(stores), ::view-transition-group(meta) { z-index: 2; }
+::view-transition-new(ui):only-child { animation: panel-in 0.5s var(--spring) 0.1s both; }
+::view-transition-old(ui):only-child { animation: panel-in 0.3s cubic-bezier(0.3, 0, 0.8, 0.15) reverse both; }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+}
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+html.vt-fade::view-transition-old(root), html.vt-fade::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+html.vt-fade::view-transition-group(*) { animation-duration: 0.3s; }
+
+/* Reduced motion: a 150 ms dissolve, and nothing moves. */
+html.vt-reduced::view-transition-group(*) { animation: none; }
+html.vt-reduced::view-transition-old(*), html.vt-reduced::view-transition-new(*) { animation-duration: 0.15s; animation-timing-function: ease-out; }

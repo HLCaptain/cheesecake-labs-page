@@ -1,0 +1,31 @@
+/* What stands under the stage. */
+.vw { position: relative; }
+.sec { padding: clamp(48px, 7vw, 96px) var(--pad) 0; }
+.sec-ix { padding-top: clamp(28px, 3vw, 48px); }
+@media (min-width: 900px) and (orientation: landscape) { .sec-ix { padding-top: clamp(20px, 3vh, 48px); } }
+.cap { padding-bottom: 12px; font: 500 14px/1.4 var(--font-text); letter-spacing: 0.01em; color: var(--mute); }
+.wk { padding-top: 20px; }
+.wk a, .links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* A page with a head of its own (PageHead) on the band of colour. */
+.page { padding: calc(var(--header) + clamp(28px, 6vw, 72px)) var(--pad) 0; }
+.t1 { font: 600 clamp(44px, 8vw, 96px)/1.02 var(--font-text); letter-spacing: -0.05em; }
+.sub { max-width: 34em; margin-top: 14px; color: var(--mute); font-size: clamp(17px, 1.6vw, 20px); }
+.sub code { padding: 2px 8px; border-radius: 8px; background: var(--wash); font: inherit; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 24px; }
+
+/* A document: one column of about 65 characters, larger and looser than the rest of the site. */
+.doc {
+  display: grid;
+  grid-template-columns: minmax(0, 32em);
+  justify-content: center;
+  padding: calc(var(--header) + clamp(32px, 7vw, 88px)) var(--pad) 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.doc .crumb { padding: 0 0 12px; font-size: 15px; }
+.doc h1 { font: 600 clamp(40px, 5.4vw, 64px)/1.05 var(--font-text); letter-spacing: -0.04em; }
+.doc-date { margin-top: 20px; font-size: 15px; color: var(--mute); }
+.doc-body { display: grid; gap: 40px; margin-top: clamp(40px, 5vw, 64px); }
+.doc-next { margin-top: 48px; }
+@media (min-width: 720px) { .doc { font-size: 18px; } }

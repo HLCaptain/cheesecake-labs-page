@@ -3,13 +3,20 @@ const { test, expect, entry, historyMode } = require('./helpers.cjs')
 
 const dist = process.env.TEST_DIST ?? 'dist'
 const origin = 'https://cheesecakelabs.dev'
+const landing = 'A new app every week.'
 const routes = [
-  { path: '/mindshift', title: 'MindShift — Digital Wellbeing', heading: 'Your time, your choice.' },
+  { path: '/apps', title: 'All apps · CheeseCake Labs', heading: 'All apps' },
+  { path: '/mindshift', title: 'MindShift · CheeseCake Labs', heading: 'MindShift' },
+  { path: '/spliteasy', title: 'SplitEasy · CheeseCake Labs', heading: 'SplitEasy' },
+  { path: '/lexidash', title: 'LexiDash · CheeseCake Labs', heading: 'LexiDash' },
+  { path: '/buszozas', title: 'Buszozás · CheeseCake Labs', heading: 'Buszozás' },
+  { path: '/contact', title: 'Contact · CheeseCake Labs', heading: 'Contact' },
+  { path: '/documents', title: 'Documents · CheeseCake Labs', heading: 'Documents' },
   { path: '/mindshift/privacy', title: 'Privacy Policy — MindShift', heading: 'Privacy Policy' },
   { path: '/mindshift/terms', title: 'Terms & Conditions — MindShift', heading: 'Terms & Conditions' },
-  { path: '/cheesecake', canonical: '/', title: 'CheeseCake Labs: small apps, one job each', heading: 'Small apps. One job each.' },
+  { path: '/cheesecake', canonical: '/', title: 'CheeseCake Labs: small apps, one job each', heading: landing },
 ]
-const studio = { path: '/', title: 'CheeseCake Labs: small apps, one job each', heading: 'Small apps. One job each.' }
+const studio = { path: '/', title: 'CheeseCake Labs: small apps, one job each', heading: landing }
 
 for (const { path, title, heading } of [studio, ...routes]) {
   test(`title, description and heading: ${path}`, async ({ page }) => {
@@ -47,43 +54,11 @@ test('sitemap lists every route', () => {
 
 test('unknown path shows the not-found page', async ({ page }) => {
   await page.goto(entry('/no-such-page'))
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Not found')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
-  await page.getByRole('link', { name: 'Back to CheeseCake Labs' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Small apps. One job each.')
+  await page.getByRole('link', { name: 'Back to the apps' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(landing)
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
-})
-
-// Content smoke tests: each page still has its sections, its form and its links.
-for (const { path, sections, crossLink } of [
-  { path: '/mindshift', sections: ['#ms-features', '#ms-how-it-works', '#ms-who-its-for', '#ms-contact'], crossLink: 'CheeseCake Labs' },
-]) {
-  test(`brand page has its sections, form and footer: ${path}`, async ({ page }) => {
-    await page.goto(entry(path))
-    for (const id of sections) await expect(page.locator(`${id} h2`)).toBeVisible()
-    await expect(page.locator(`${sections[0]} article`)).toHaveCount(3)
-    await expect(page.locator(`${sections[1]} h3`)).toHaveCount(4)
-
-    const form = page.getByRole('form', { name: 'Contact form' })
-    for (const label of ['Name', 'Email', 'What are you interested in?', 'Tell us more']) await expect(form.getByLabel(label)).toBeVisible()
-    await form.getByRole('button', { name: 'Send Message' }).click()
-    await expect(form.getByRole('alert')).toHaveCount(4)
-
-    const footer = page.getByRole('contentinfo')
-    await expect(footer.getByRole('link', { name: crossLink, exact: true })).toBeVisible()
-    await expect(footer.getByText(`© ${new Date().getFullYear()}`)).toBeVisible()
-  })
-}
-
-test('contact form reports a failed send when no form endpoint is configured', async ({ page }) => {
-  await page.goto(entry('/mindshift'))
-  const form = page.getByRole('form', { name: 'Contact form' })
-  await form.getByLabel('Name').fill('Jane Smith')
-  await form.getByLabel('Email').fill('jane@example.com')
-  await form.getByLabel('What are you interested in?').selectOption({ index: 1 })
-  await form.getByLabel('Tell us more').fill('A message that is longer than twenty characters.')
-  await form.getByRole('button', { name: 'Send Message' }).click()
-  await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
 })
 
 for (const { path, sections, other } of [
@@ -92,34 +67,36 @@ for (const { path, sections, other } of [
 ]) {
   test(`legal page keeps its numbered sections and links: ${path}`, async ({ page }) => {
     await page.goto(entry(path))
-    const headings = page.locator('main h2')
+    const headings = page.locator('main article h2')
     await expect(headings).toHaveCount(sections)
     await expect(headings.first()).toHaveText(/^1\. /)
     await expect(headings.last()).toHaveText(new RegExp(`^${sections}\\. `))
     await expect(page.getByText(/^Last updated: /)).toBeVisible()
-    await page.getByRole('contentinfo').getByRole('link', { name: other }).click()
+    await page.getByRole('main').getByRole('link', { name: other, exact: true }).last().click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(other)
   })
 }
 
-test('footer links reach both legal pages from the MindShift page', async ({ page }) => {
-  await page.goto(entry('/mindshift'))
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy Policy')
-  await page.getByRole('link', { name: 'Back to MindShift' }).first().click()
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Terms & Conditions' }).click()
+test('every page leads to the documents, and MindShift to its own', async ({ page }) => {
+  await page.goto(entry('/'))
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Documents' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Terms & Conditions' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms & Conditions')
+  await page.goto(entry('/mindshift'))
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('MindShift')
+  await page.getByRole('main').getByRole('link', { name: 'Privacy Policy' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy Policy')
+  await page.getByRole('link', { name: 'Back to MindShift' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('MindShift')
 })
 
-test('the studio page links to contact and to every legal page', async ({ page }) => {
-  await page.goto(entry('/'))
-  const footer = page.getByRole('contentinfo')
-  for (const [name, path] of [['MindShift', '/mindshift'], ['Privacy Policy', '/mindshift/privacy'], ['Terms & Conditions', '/mindshift/terms']]) {
-    expect(await footer.getByRole('link', { name, exact: true }).getAttribute('href')).toMatch(new RegExp(`${path}$`))
+test('nothing on the site says that a phone app is out', async ({ page }) => {
+  for (const { path } of [studio, ...routes.filter(({ path }) => !/privacy|terms/.test(path))]) {
+    await page.goto(entry(path))
+    await expect(page.locator('h1').first()).toBeVisible()
+    expect(await page.locator('body').innerText()).not.toMatch(/released|out now|available|to be supplied|late\b/i)
+    await expect(page.locator('a[href*="play.google"], a[href*="apps.apple"]')).toHaveCount(0)
   }
-  await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click()
-  await expect(footer.getByRole('heading', { name: 'Contact' })).toBeInViewport()
-  expect(new URL(page.url()).hash).toBe(historyMode ? '' : '#/')
 })
 
 test('the built landing is whole without JavaScript, and is not shown for other addresses', async ({ browser, baseURL }) => {
@@ -127,9 +104,9 @@ test('the built landing is whole without JavaScript, and is not shown for other 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   const page = await context.newPage()
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Small apps. One job each.')
-  await expect(page.getByText('Truffle risotto').first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open SplitEasy' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(landing)
+  await expect(page.locator('.nm', { hasText: 'Buszozás' })).toBeVisible()
+  await expect(page.getByRole('list').getByRole('link', { name: 'SplitEasy' })).toBeVisible()
   await context.close()
   for (const path of ['/mindshift.html', '/mindshift/privacy.html']) expect(readFileSync(dist + path, 'utf8')).not.toContain('id="root" data-page')
 })
@@ -143,7 +120,7 @@ for (const path of ['/#/mindshift/privacy', '/no-such-page']) {
       }).observe(document, { childList: true, subtree: true })
     })
     await page.goto(path)
-    if (historyMode || path.includes('#')) await expect(page.locator('h1')).not.toHaveText('Small apps. One job each.')
+    if (historyMode || path.includes('#')) await expect(page.locator('h1')).not.toHaveText(landing)
     expect(await page.evaluate(() => window.__flashed ?? false)).toBe(!historyMode && !path.includes('#'))
   })
 }
@@ -153,14 +130,4 @@ test('a published build holds no sketches', () => {
     expect(file).not.toMatch(/sketch/i)
     if (file.endsWith('.js')) expect(readFileSync(`${dist}/assets/${file}`, 'utf8')).not.toContain('/sketch')
   }
-})
-
-test('the page blurs under the header only once it has moved', async ({ page }) => {
-  await page.goto(entry('/'))
-  const header = page.locator('.studio-header')
-  await expect(header).toHaveAttribute('data-over', 'false')
-  await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }))
-  await expect(header).toHaveAttribute('data-over', 'true')
-  await expect(header).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('.edge i').last()).toHaveCSS('opacity', '1')
 })

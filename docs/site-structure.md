@@ -1,0 +1,72 @@
+# How the site is put together
+
+One shell for every page: `Header`, the stage, the page itself, `Footer` (`src/App.tsx`). Only the page between them changes. The stage is one element that never unmounts, so a change of page can carry its parts along.
+
+## The parts
+
+| Path | Holds |
+|---|---|
+| `src/apps/apps.ts` | The apps: id, name, words, lines, kind, hue, date, web address. The dates are sample data. |
+| `src/apps/weeks.ts` | The weeks from those dates, counted in UTC. `useWeeks()` gives them for the visitor's own date. |
+| `src/content/documents.ts` | The documents and their addresses. |
+| `src/palette.ts` | The colour tokens of the apps: lightness and chroma per theme, one hue per app. `dotOf(stop)` and `tintOf(stop)` give CSS values for both themes. |
+| `src/tokens.css` | Everything else that is a token: the studio's own tint, the text font, the gutter `--pad`, the header's height, the spring. |
+| `src/site.ts` | The routes: title, description, icon, and the `view` the stage shows. |
+| `src/dial/` | The stage's controller. `Dial.ts` holds the one number that says where the dial is and draws from it, `hand.ts` turns drags, wheel and keys into it, `layout.ts` fits and measures, `fields.ts` paints the two fields of colour. |
+| `src/motion/` | `Spring` and `paintSoon` (one frame loop for the site), presses, fades, reduced motion. |
+| `src/travel/` | Changes of page. |
+| `src/styles/` | One file per area. Class names are shared; colours come from tokens only. |
+
+A *stop* is a place on the dial: an app's index in `apps`, or `apps.length` for the week in development. That week is a normal state; a week without an app shows only its number.
+
+## Adding a page
+
+1. Add the route to `routes` in `src/site.ts`. Its `view` picks the stage: `{ stage: 'band' }` for a page with its own `PageHead`, `{ stage: 'app', app }` for an app's page, `{ stage: 'none', app }` for a document in that app's tint.
+2. Add a `<Route>` in `src/App.tsx`. The page renders inside `<main>`, under the stage, so it has no `<main>`, header or footer of its own.
+3. Give it one `h1` with `tabIndex={-1}`: it takes the focus on arrival. `PageHead` and the stage's app head have one.
+
+Adding an app is one entry in `apps.ts` and one picture, `public/icons/<id>.svg` (a square tile without rounded corners; the page rounds it, and the browser tab uses the same file).
+
+An app's page (`src/pages/AppPage.tsx`) holds what stands under the head. `<StagePanel label>` puts something on the app's field: beside the line from 1024 px, under it on a phone. The first `.sec` of the page keeps clear of it.
+
+## Travel
+
+Use a plain `<Link>`. `src/travel/` is the router's navigator in both builds: it renders the next page inside a view transition and picks how it looks.
+
+| Change | What moves |
+|---|---|
+| A row of apps to that app, and back | The row's icon grows into the field, its name and line into the head (`vt-row`) |
+| The dial to the app it shows, and back | Field, name, line, links and arrows (`vt-dial`) |
+| One app to another | The dial itself turns, and the page changes half-way |
+| Any other two pages with a field in sight | The field changes shape, the words cross-fade (`vt-field`) |
+| Everything else, and a change of theme | A dissolve (`vt-fade`) |
+| Reduced motion | A dissolve of 150 ms (`vt-reduced`) |
+
+- Transition names (`field`, `name`, `line`, `stores`, `meta`, `fg`, `ui`) are set only for the change that needs them and removed after it.
+- A row takes part when its link is a `.row` with `data-stop`, as `AppRow` renders it.
+- Every history entry remembers its scroll position, the dial's stop and the link that was pressed. Back, `BackLink` and a reload return there. A new page starts at its top.
+- `BackLink otherwise="/apps"` leads to the page this one was opened from; `otherwise` is for a direct visit.
+- A link to `/page#id` moves to that element and focuses it, in both builds. Give it `tabIndex={-1}`.
+
+## Shared components and classes
+
+| Component | Use |
+|---|---|
+| `PageHead` | Title and one sentence over the band of colour |
+| `AppRow`, `DocumentRow` | Rows inside a list `.lst.ix` (landing), `.lst.al` (all apps) or `.lst.al.docs` |
+| `AppIcon`, `Lamp` | An icon, and the small one in lists |
+| `BackLink`, `Icon`, `SocialLinks`, `ThemeControl`, `StagePanel` | As named |
+
+| Class | Use |
+|---|---|
+| `.press` with a `.vis` inside | Anything that dips under a press; no script needed |
+| `.press.btn`, `.press.ib`, `.press.chip` | Outlined button, round icon button, chip |
+| `.choice` | A radio button under its `.vis` |
+| `.tx` | Text link |
+| `.page`, `.sec`, `.cap`, `.sub`, `.links` | A page with a `PageHead`, a section, its small heading, a sentence under a title, a row of links |
+| `.doc`, `.doc-body` | A document |
+| `.vh` | For screen readers only |
+
+The colours to write with are `--ink`, `--acc`, `--paper`, `--mute`, `--hair` and `--wash`. They follow the app and the theme.
+
+`src/apps/spliteasy/` and `src/stage/` hold the receipt you can tear. No page shows it at the moment; its tests in `tests/e2e/act.spec.cjs` wait for it.

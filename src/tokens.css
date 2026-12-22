@@ -1,55 +1,32 @@
 /*
- * The studio's own design tokens: the only place with colour values.
- * Light is the base; the dark values are deep shades of the same hues, never black.
+ * The colours that belong to no app: the studio's own tint. An app's tint replaces the four
+ * --ink, --acc, --paper and --lamp on the root (src/palette.ts), and the stage and the header
+ * wear a mix of two while the dial turns. Values are OKLCH, light then dark.
  */
 :root {
-  --font-text: 'Lexend Deca Variable', system-ui, sans-serif;
-  --font-display: var(--font-text);
+  color-scheme: light;
 
-  --ground: #eefaf4;
-  --type: #0c2a22;
-  --type-soft: #22483d;
-  --raised: #f7fbf9;
-  --raised-type: #0c2a22;
-  --grip: #0c2a22;
-  --grip-type: #d8fbec;
-  --edge: rgb(12 42 34 / 0.14);
-  --lift: 0 1px 2px rgb(12 42 34 / 0.12), 0 8px 24px rgb(12 42 34 / 0.16);
+  --ink: light-dark(oklch(0.22 0.03 150), oklch(0.955 0.01 150));
+  --acc: light-dark(oklch(0.48 0.1 150), oklch(0.8 0.1 150));
+  --paper: light-dark(oklch(0.977 0.006 150), oklch(0.15 0.008 150));
+  --lamp: light-dark(oklch(0.66 0.12 150), oklch(0.72 0.11 150));
 
-  --paper: #fdfcf8;
-  --ink: #16211d;
-  --ink-soft: #56625d;
+  /* The line of light where two apps' colours meet. */
+  --seam-light: light-dark(rgb(255 255 255 / 0.93), rgb(255 255 255 / 0.66));
 
-  /* The two people sharing the bill: your side of the page and Ben's. */
-  --you: #5fdcb6;
-  --you-light: #bdf4de;
-  --you-glow: #a4dcff;
-  --ben: #ffa489;
-  --ben-light: #ffdca4;
-  --ben-glow: #dfc9ff;
-  --you-mark: #a5ecd0;
-  --ben-mark: #ffc4b0;
-  --shadow: #0f3b34;
-  --shadow-strength: 0.3;
+  --font-text: 'Lexend Deca Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pad: clamp(16px, 4vw, 48px);
+  /* The header floats over the top of every page. */
+  --header: 56px;
+  /* The 380 spring of src/motion/spring.ts, sampled over half a second. */
+  --spring: linear(0, 0.0589, 0.1839, 0.3264, 0.4619, 0.5801, 0.6781, 0.7566, 0.8179, 0.865, 0.9007, 0.9274, 0.9472, 0.9618, 0.9725, 0.9802, 0.9859, 0.9899, 0.9928, 0.9949, 0.9964, 0.9974, 0.9982, 0.9987, 0.9991, 0.9994);
 }
 
-[data-theme='dark'] {
-  --ground: #0a2f33;
-  --type: #e6fbf2;
-  --type-soft: #b5d9cb;
-  --raised: #1d6159;
-  --raised-type: #e6fbf2;
-  --grip: #0b3a3a;
-  --edge: rgb(230 251 242 / 0.18);
-  --lift: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.28);
+[data-theme='dark'] { color-scheme: dark; }
 
-  --paper: #efece4;
-  --you: #0a4f4e;
-  --you-light: #127a69;
-  --you-glow: #1c5a8c;
-  --ben: #57295a;
-  --ben-light: #a0505a;
-  --ben-glow: #45389a;
-  --shadow: #041a16;
-  --shadow-strength: 0.5;
+/* Declared where --ink is set, so each derives them from its own ink. */
+:root, .stage, .bar {
+  --hair: color-mix(in oklab, var(--ink) 16%, transparent);
+  --mute: color-mix(in oklab, var(--ink) 74%, transparent);
+  --wash: color-mix(in oklab, var(--ink) 6%, transparent);
 }

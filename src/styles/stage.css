@@ -1,0 +1,193 @@
+/*
+ * The statement and the stage under it. The stage is one element for every page (src/components/Stage.tsx):
+ * .is-land is the dial on the landing, .is-app the head of an app's page, .is-page the band of
+ * colour behind any other page's head. Sizes in --fs, --hf, --lg and --fm come from src/dial/layout.ts;
+ * the values here are close to those, so little moves when the script takes over.
+ */
+.top {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding: calc(var(--header) + clamp(28px, 7vh, 96px)) var(--pad) 0;
+}
+.statement { font: 600 var(--hf, clamp(28px, min(16.2vw, 15.5svh), 144px))/1.02 var(--font-text); letter-spacing: -0.05em; }
+.hl { display: block; width: max-content; }
+.intro {
+  max-width: 34em;
+  margin-top: clamp(14px, 2.6vh, 28px);
+  text-wrap: balance;
+  font: 400 clamp(17px, 1.55vw, 22px)/1.4 var(--font-text);
+  letter-spacing: -0.01em;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .top { padding-top: calc(var(--header) + clamp(20px, 4vh, 96px)); }
+  .statement { font-size: var(--hf, clamp(28px, 15.5svh - 32px, 144px)); }
+}
+
+/* The statement's own field. It fades out under the top of the stage. The wash shows until it is drawn. */
+.jf {
+  position: absolute;
+  inset: 0 0 -160px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 45%, #0000);
+  background: radial-gradient(60% 50% at 100% 40%, color-mix(in oklab, var(--lamp) 70%, var(--paper)), #0000), color-mix(in oklab, var(--lamp) 12%, var(--paper));
+}
+.jf canvas, .fld canvas { display: block; width: 100%; height: 100%; }
+.jf::before, .fld::before { content: ''; position: absolute; inset: 0; background: var(--grain, none); background-size: var(--grain-size, 128px); pointer-events: none; }
+
+.stage { position: relative; isolation: isolate; overflow-x: clip; color: var(--ink); touch-action: pan-y pinch-zoom; }
+
+.fld {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 85% 15%, color-mix(in oklab, var(--acc) 40%, var(--paper)), var(--paper) 70%);
+}
+/* The field runs out into the page instead of ending on an edge. */
+.fld::after { content: ''; position: absolute; inset: auto 0 0; height: 140px; background: linear-gradient(#0000, var(--paper)); pointer-events: none; }
+.is-land .fld { mask-image: linear-gradient(#0000, #000 160px); }
+
+.fg { position: relative; display: grid; align-content: start; padding: calc(var(--header) + 8px) var(--pad) 0; }
+.is-app .fg { padding-bottom: clamp(64px, 9vw, 112px); }
+
+/* ---------- The names ---------- */
+.hero { position: relative; }
+.is-app .hero { padding-top: clamp(16px, 6vh, 72px); }
+.aic { display: block; width: clamp(64px, 7vw, 104px); height: auto; aspect-ratio: 1; margin-bottom: clamp(16px, 3vh, 32px); border-radius: 22%; }
+.dip { will-change: transform; transform-origin: 30% 60%; }
+.stack { display: grid; }
+
+/* Every name sits in the same place. At rest one shows; in a turn two, each masked to its own side of the
+   front (--mp: where the front crosses the mask, --ang: its lean), with a 3 px soft edge. */
+.ly { grid-area: 1/1; align-self: end; min-width: 0; visibility: hidden; transform-origin: 0 100%; }
+/* Until the script runs the latest app shows. */
+.stage[data-waiting] :is(.ly, .ln).on { visibility: visible; }
+.ly[data-side='leaving'] .nmv { mask-image: linear-gradient(var(--ang), #000 calc(var(--mp) - 1.5px), #0000 calc(var(--mp) + 1.5px)); }
+.ly[data-side='arriving'] .nmv { mask-image: linear-gradient(var(--ang), #0000 calc(var(--mp) - 1.5px), #000 calc(var(--mp) + 1.5px)); }
+/* It hugs its text, so a change of page scales it evenly. */
+.nm { width: max-content; margin-left: -0.05em; font: 600 var(--fs, 44px)/1 var(--font-text); letter-spacing: -0.05em; white-space: nowrap; }
+.is-land .nm { color: color-mix(in oklab, var(--acc) 85%, var(--ink)); }
+/* The padding gives the mask room past ascenders, descenders and overhangs; the margins keep a plain line's layout. */
+.nmv { display: block; width: max-content; padding: 0.3em 0.12em; margin: -0.3em -0.12em; }
+/* That padding would paint and catch the pointer over its neighbours: lift them. */
+.crumb, .tll, .hero > .lines, .hero > .act { position: relative; z-index: 1; }
+/* f before t: a hair of room, so the two crossbars do not meet in a step. */
+.kf { letter-spacing: -0.01em; }
+.two { display: none; }
+.w { display: block; width: max-content; }
+.bl { display: inline-block; width: 0; height: 0; }
+.stage[data-measure] :is(.dip, .ly) { transform: none !important; }
+
+/* On an app's page a phone, or any upright screen, sets every name on two lines. */
+@media (min-width: 1100px), (min-width: 720px) and (min-aspect-ratio: 10/11) { .is-app .nm { margin-left: 0; } }
+@media (max-width: 719px), (max-width: 1099px) and (max-aspect-ratio: 10/11) {
+  .is-app .one { display: none; }
+  .is-app .two { display: block; }
+}
+
+/* The app's line: all in one place, one shown; the stack is as tall as the longest, so nothing below moves. */
+.lines { display: grid; margin-top: var(--lg, 24px); }
+.ln {
+  grid-area: 1/1;
+  max-width: 30em;
+  visibility: hidden;
+  font: 400 clamp(17px, 1.7vw, 22px)/1.4 var(--font-text);
+  letter-spacing: -0.005em;
+  user-select: text;
+  cursor: text;
+}
+.is-land .ln { font: 500 clamp(20px, 2.6vw, 36px)/1.25 var(--font-text); letter-spacing: -0.02em; }
+.is-land .ll, .is-app .lj, .ln2 { display: none; }
+
+/* A line of light along the front, across the names, while a turn is held or moving. */
+.seam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 2px;
+  height: var(--sh, 300px);
+  margin: calc(var(--sh, 300px) / -2) 0 0 -1px;
+  border-radius: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  will-change: transform;
+  background: linear-gradient(#fff0, var(--seam-light) 22%, var(--seam-light) 78%, #fff0);
+}
+.seam.on { opacity: 1; }
+.is-app :is(.tll, .dial, .seam) { display: none; }
+
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 2.4vw, 28px); margin-top: clamp(4px, 1.6vh, 16px); font: 500 17px/1 var(--font-text); }
+@media (max-height: 559px) and (min-aspect-ratio: 10/11) { .act { margin-top: 0; } }
+.stores { display: flex; min-height: 44px; }
+.stores a { display: inline-flex; align-items: center; min-height: 44px; }
+.meta { display: flex; align-items: center; gap: 2px; margin: 0 -10px 0 auto; font: 500 14px/1 var(--font-text); font-variant-numeric: tabular-nums; }
+.meta > span { margin-right: 8px; }
+.soon { position: relative; z-index: 1; margin-top: 10px; font-size: 15px; line-height: 1.4; color: color-mix(in oklab, var(--ink) 84%, transparent); }
+
+/* ---------- The dial: the week, the name and the ruler of weeks (src/styles/ruler.css) ---------- */
+.is-land .fg {
+  --side: clamp(320px, 30vw, 420px);
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: clamp(20px, 4.5vh, 44px);
+  padding-bottom: clamp(12px, 2.4vh, 24px);
+  user-select: none;
+  cursor: grab;
+}
+.is-land[data-drag] .fg { cursor: grabbing; }
+.is-land .hero { padding-top: clamp(4px, 1vh, 10px); }
+.tll { display: grid; font: 500 14px/20px var(--font-text); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wd { grid-area: 1/1; visibility: hidden; }
+.wd.on { visibility: visible; }
+.tll b { font-weight: 600; }
+/* The week in development has no page yet; its ways in are hidden, and nothing moves. */
+.is-land[data-present] :is(.open, .stores) { visibility: hidden; }
+
+@media (min-width: 720px) { .tll { font-size: 15px; } }
+@media (max-width: 719px) {
+  .is-land .stores { display: none; }
+  .is-land .ln { font-size: 20px; }
+  /* A short band: its light rises and ends sooner. */
+  .is-land .fld { mask-image: linear-gradient(#0000, #000 112px); }
+  .is-land .fld::after { height: 96px; }
+}
+
+/* A wide window: the status and the name over the whole width; under them the ruler on the left and,
+   level with it, the app's line and links on the right. */
+@media (min-width: 880px) and (min-aspect-ratio: 10/11) {
+  .is-land .fg { grid-template-columns: minmax(0, 1fr) var(--side); column-gap: clamp(32px, 4vw, 64px); }
+  .is-land .hero { display: contents; }
+  .is-land .tll { grid-area: 1/1/2/3; }
+  .is-land .dip { grid-area: 2/1/3/3; justify-self: start; padding-top: clamp(4px, 1vh, 10px); }
+  /* The names' descenders hang under their shared baseline. */
+  .is-land .lines { grid-area: 3/2; margin-top: calc(0.22 * var(--fm, 72px) + 6px); }
+  .is-land .ln { max-width: none; font-size: clamp(20px, 1.75vw, 26px); }
+  .is-land .ln2 { display: block; position: absolute; top: calc(100% + 6px); left: 0; right: 0; font-weight: 400; font-size: 17px; letter-spacing: -0.005em; }
+  .is-land .act { grid-area: 4/2; align-self: end; margin-top: 6px; }
+  .is-land .stores { flex-basis: 100%; }
+}
+@media (min-width: 880px) and (max-height: 760px) { .is-land .fg { padding-top: 16px; padding-bottom: 8px; } }
+
+/* ---------- An app's page: its panel ----------
+   The next pages fill .ui (StagePanel). From 1024 px it stands beside the name's line, over the lower
+   part of the field, and the page's first section keeps clear of it (--ov). */
+.ui { position: relative; width: min(100%, 400px); margin-top: 40px; }
+.ui:empty { display: none; }
+@media (min-width: 1024px) and (min-aspect-ratio: 10/11) {
+  .is-app { z-index: 2; }
+  .is-app .hero { padding-top: clamp(8px, 2.4vh, 28px); }
+  .is-app:has(.ui > *) :is(.lines, .act, .soon) { max-width: calc(100% - 400px - clamp(32px, 4vw, 72px)); }
+  .is-app .ui { position: absolute; right: var(--pad); width: 400px; margin-top: 0; }
+  .is-app:has(.ui > *) ~ .vw > .sec:first-child {
+    min-height: calc(var(--ov, 0px) + 24px);
+    padding-right: calc(400px + var(--pad) + clamp(32px, 4vw, 72px));
+  }
+}
+
+/* ---------- Any other page: one band of every app's colour behind its head ---------- */
+.is-page { position: absolute; left: 0; right: 0; top: 0; height: var(--phh, 420px); pointer-events: none; }
+.is-page .fg { display: none; }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, typ
 import { bill, money, totals } from './bill'
 import type { Snapshot } from './ReceiptAct'
 import type { ReceiptControl } from './control'
+import './receipt.css'
 
 const none: Snapshot = { you: 0, ben: 0, split: 0, done: false }
 const fair = totals(bill.dishes, bill.dishes.map(() => 'half'))

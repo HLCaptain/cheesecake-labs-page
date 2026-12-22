@@ -1,16 +1,21 @@
 import { useSyncExternalStore } from 'react'
+import type { Theme } from './palette'
+import { dissolve } from './travel/transition'
 
 /**
  * System theme unless the visitor pinned light or dark. The inline script in
  * index.html applies the same rule before the first paint; keep the two in step.
  */
-export type ThemeChoice = 'system' | 'light' | 'dark'
+export type ThemeChoice = 'system' | Theme
 
 const key = 'color-scheme'
 const listeners = new Set<() => void>()
 let choice: ThemeChoice = 'system'
 
 const dark = typeof window === 'undefined' ? null : window.matchMedia('(prefers-color-scheme: dark)')
+
+/** The theme that shows now. */
+export const theme = () => document.documentElement.dataset.theme as Theme
 
 function stored(): ThemeChoice {
   try {
@@ -29,11 +34,11 @@ function apply() {
 export function startTheme() {
   choice = stored()
   apply()
-  dark?.addEventListener('change', apply)
+  dark?.addEventListener('change', () => choice === 'system' && dissolve(apply))
   window.addEventListener('storage', (event) => {
     if (event.key !== key && event.key !== null) return
     choice = stored()
-    apply()
+    dissolve(apply)
   })
 }
 
@@ -45,12 +50,13 @@ export function setTheme(next: ThemeChoice) {
   } catch {
     // The theme still changes for this visit when browser storage is unavailable.
   }
-  apply()
+  dissolve(apply)
 }
 
-const subscribe = (listener: () => void) => {
+/** Runs `listener` after every change of theme. */
+export function onTheme(listener: () => void) {
   listeners.add(listener)
   return () => void listeners.delete(listener)
 }
 
-export const useThemeChoice = () => useSyncExternalStore(subscribe, () => choice, () => 'system' as ThemeChoice)
+export const useThemeChoice = () => useSyncExternalStore(onTheme, () => choice, () => 'system' as ThemeChoice)

@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { createServer, type Plugin } from 'vite'
 import { sketches } from './sketches'
+import { appIndex, apps } from '../src/apps/apps'
+import { tintOf } from '../src/palette'
 import { home, routes, siteOrigin, type RouteMeta } from '../src/site'
 
 const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -14,7 +16,7 @@ function withRouteMeta(html: string, route: RouteMeta): string {
     [/(<title>)[^<]*(<\/title>)/, route.title],
     [/(<meta name="description" content=")[^"]*(")/, route.description],
     [/(<meta property="og:title" content=")[^"]*(")/, route.title],
-    [/(<meta property="og:description" content=")[^"]*(")/, route.ogDescription ?? route.description],
+    [/(<meta property="og:description" content=")[^"]*(")/, route.description],
     [/(<meta property="og:url" content=")[^"]*(")/, url],
     [/(<link rel="canonical" href=")[^"]*(")/, url],
     [/(<link rel="icon" type="image\/svg\+xml" href=")[^"]*(")/, `/${route.favicon}`],
@@ -23,7 +25,14 @@ function withRouteMeta(html: string, route: RouteMeta): string {
     if (!pattern.test(html)) throw new Error(`prerender: index.html has no match for ${pattern}`)
     html = html.replace(pattern, (_, before, after) => before + escapeAttribute(value) + after)
   }
-  return html
+  return html.replace('<html lang="en"', (tag) => tag + tintAttribute(route))
+}
+
+/** The page's colours before the script runs: its app's, or on the landing the latest app's. */
+function tintAttribute({ view }: RouteMeta) {
+  if (view.stage === 'band') return ''
+  const tint = tintOf(view.stage === 'landing' ? apps.length - 1 : appIndex(view.app))
+  return ` style="${Object.entries(tint).map(([name, value]) => `${name}:${value}`).join(';')}"`
 }
 
 const preload = (files: string[], font: string, base: string) => {

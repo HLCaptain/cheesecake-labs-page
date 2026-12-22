@@ -1,0 +1,72 @@
+/*
+ * The app lists: the landing's (.ix) and All apps (.al). One grid per list; every month, row and
+ * row body is a subgrid of it, so the columns line up down the whole list. A phone has the icon
+ * beside the name, and the line and the week, kind and date under it. From 1024 px it is one line.
+ */
+.lst { --rp: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; }
+.lst :is(.grp, ul, li, .row, .row > .vis) { display: grid; grid-column: 1/-1; grid-template-columns: subgrid; }
+.ix, .al ul { border-bottom: 1px solid var(--hair); }
+.lst li { border-top: 1px solid var(--hair); }
+.ix { --nf: clamp(34px, 4.4vw, 64px); }
+.al { --nf: clamp(24px, 2.6vw, 34px); }
+.phd + .al { margin-top: 36px; }
+
+/* A row takes a flat tint of its app's colour (--c), a little past its text; its icon stays as it is. */
+.row { position: relative; isolation: isolate; border-radius: 16px; }
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+  background: color-mix(in oklab, var(--c) 12%, transparent);
+}
+@media (hover: hover) { .row:hover::before { opacity: 1; } }
+.row:focus-visible::before { opacity: 1; }
+.press.row > .vis { row-gap: 4px; align-items: baseline; padding: var(--rp) 0; background: none; }
+.row .lamp { grid-row: 1; align-self: center; width: calc(0.7 * var(--nf)); height: calc(0.7 * var(--nf)); margin-right: -2px; }
+.row .n { grid-column: 2; font: 600 var(--nf)/1.06 var(--font-text); letter-spacing: -0.04em; white-space: nowrap; }
+.row .l { grid-column: 2; max-width: 32em; line-height: 1.5; color: var(--mute); }
+.row .lj { display: none; }
+.row .m { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 14px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.row :is(.wn, .k)::after { content: '·'; margin-left: 8px; }
+
+/* A month, or an app's name over its documents. */
+.gh { grid-column: 1/-1; display: flex; justify-content: space-between; gap: 16px; margin-top: 36px; padding-bottom: 10px; font: 500 15px/1.4 var(--font-text); }
+.gh > span { color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
+.count { padding-top: 16px; font-size: 14px; color: var(--mute); }
+
+/* Documents: the shared rows, a document's name a step under an app's. */
+.docs { --nf: clamp(20px, 2vw, 26px); }
+.docs .gh { align-items: center; font-size: 17px; }
+.docs .gh a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.docs .gh .lamp { width: 28px; height: 28px; }
+.docs .row .n { white-space: normal; }
+
+/* The face has no tabular figures: one width for every week, so the kinds start on one edge. */
+@media (max-width: 1023px) { .row .wn { min-width: 5.1em; } }
+@media (max-width: 719px) {
+  .al:not(.docs) { --nf: 28px; }
+  /* Every line keeps room for two, so the rows of a list are one height. */
+  .al:not(.docs) .row .l { min-height: 3em; }
+  /* The landing has shown the apps twice already: a row is the icon, the name and what it does. */
+  .ix { --nf: 28px; }
+  .ix :is(.ll, .m) { display: none; }
+  .ix .lj { display: inline; }
+}
+@media (min-width: 1024px) {
+  .lst { --gap: clamp(24px, 2.6vw, 48px); --rp: 18px; grid-template-columns: auto max-content minmax(0, 1fr) max-content max-content max-content; column-gap: var(--gap); }
+  .row .lamp { margin-right: calc(14px - var(--gap)); }
+  .press.row > .vis { align-items: center; }
+  /* Room for a line that wraps once, in every row. */
+  .ix .row > .vis { min-height: calc(3em + 2 * var(--rp)); }
+  .row :is(.n, .l) { grid-column: auto; }
+  .row .m { display: contents; }
+  .row :is(.wn, .k)::after { content: none; }
+  .row .d { text-align: right; }
+  .al { max-width: 1184px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .al:not(.docs) .row > .vis { min-height: calc(3em + 2 * var(--rp)); } }

@@ -1,0 +1,95 @@
+/*
+ * The ruler: one fixed row of weeks. Each week draws its own stretch: seven day ticks on a 1 px
+ * baseline, a taller mark at its start with the week's number, and its app's icon hanging from
+ * the mark. A week with an app, and the one in development, are --sp px long; a quiet week is
+ * --sk. The marker is the chosen week's pole and moves to the next one, while the ruler stays
+ * where it is as long as it fits.
+ */
+.dial {
+  --ic: 56px;
+  --grow: 0.0715;
+  --io: 4px;
+  --sp: 63px;
+  --sk: 28px;
+  --right: var(--pad);
+  position: relative;
+  height: calc(42px + var(--ic) * (1 + var(--grow)));
+  margin: clamp(14px, 2.4vh, 24px) calc(-1 * var(--pad)) 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.dial:focus-visible { outline-offset: -4px; border-radius: 12px; }
+
+/* A ruler longer than the band scrolls: it fades out over 12 px at an edge where weeks are out of view. */
+.tape { --l0: 0px; --l1: 0px; --r0: 0px; --r1: 0px; position: absolute; inset: 0; overflow: hidden; }
+.fl .tape { --l0: calc(var(--pad) - 4px); --l1: calc(var(--pad) + 12px); }
+.fr .tape { --r0: calc(var(--right) + 12px); --r1: calc(var(--right) - 4px); }
+.dial:is(.fl, .fr) .tape { mask-image: linear-gradient(90deg, #0000 var(--l0), #000 var(--l1), #000 calc(100% - var(--r0)), #0000 calc(100% - var(--r1))); }
+
+.trk { position: absolute; left: 0; top: 0; height: 100%; transform: translateX(var(--pad)); will-change: transform; }
+
+/* --r and --s: the weeks with and without an app before this one. */
+.st, .quiet {
+  position: absolute;
+  left: calc(var(--r) * var(--sp) + var(--s) * var(--sk));
+  top: 0;
+  width: var(--sp);
+  height: 100%;
+  padding: 38px 0 0 var(--io);
+  font: 500 12px/14px var(--font-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.st { cursor: pointer; }
+.quiet { width: var(--sk); }
+.st::before, .quiet::before { content: ''; position: absolute; left: 0; top: 2px; width: 1.5px; height: 26px; background: currentColor; opacity: 0.8; }
+.st::after, .quiet::after {
+  --day: calc(var(--sp) / 7);
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 100%;
+  height: 9px;
+  opacity: 0.45;
+  transition: color 0.25s, opacity 0.25s;
+  background:
+    linear-gradient(currentColor 0 0) 0 100% / 100% var(--line, 1px) no-repeat,
+    linear-gradient(90deg, currentColor 1px, #0000 1px) 0 0 / var(--day) 8px repeat-x;
+}
+.quiet::after { --day: calc(var(--sk) / 7); }
+.st.on::after { --line: 3px; color: color-mix(in oklab, var(--acc) 85%, var(--ink)); opacity: 1; }
+.st small, .quiet small { position: absolute; left: var(--io); top: 0; font: inherit; color: color-mix(in oklab, var(--ink) 86%, transparent); }
+.st.on small { font-weight: 600; color: var(--ink); }
+.st b { display: block; width: var(--ic); height: var(--ic); transform-origin: 0 0; transform: scale(calc(1 + var(--grow) * (1 - var(--v, 1)))); }
+.st img { width: 100%; height: 100%; border-radius: 22%; transition: transform 0.12s ease-out; }
+
+/* The week in development: a dashed mark, and days that fade out, for nothing is promised past it. */
+.st.now::before { background: repeating-linear-gradient(currentColor 0 3px, #0000 3px 6px); }
+.st.now::after { mask-image: linear-gradient(90deg, #000 25%, #0000); }
+.st.now b { width: max-content; height: auto; transform: none; font-weight: inherit; }
+.st.now i { display: block; font-style: normal; color: color-mix(in oklab, var(--ink) 86%, transparent); transform-origin: 0 0; transition: transform 0.12s ease-out; }
+.st.now.on i { font-weight: 600; color: var(--ink); }
+
+/* A press gives, and comes back without a bounce. */
+.st.dn :is(img, i) { transform: scale(0.92); }
+
+.needle {
+  position: absolute;
+  left: calc(var(--pad) - 2px);
+  top: -2px;
+  width: 4px;
+  height: calc(40px + var(--ic) * (1 + var(--grow)));
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--acc) 85%, var(--ink));
+  pointer-events: none;
+}
+
+@media (min-width: 720px) {
+  .dial { --ic: 72px; --grow: 0.111; --io: 8px; --sp: 84px; --sk: 35px; }
+  .st, .quiet { font-size: 13px; }
+  .st.now br { display: none; }
+}
+@media (min-width: 880px) and (min-aspect-ratio: 10/11) {
+  .dial { --right: 0px; grid-area: 3/1/5/2; margin-right: 0; margin-top: calc(0.22 * var(--fm, 72px) + 6px); }
+}

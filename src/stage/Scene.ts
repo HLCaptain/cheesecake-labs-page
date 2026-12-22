@@ -185,8 +185,8 @@ export class Scene {
   }
 
   private recolor() {
-    for (const name of ['you', 'you-light', 'you-glow', 'ben', 'ben-light', 'ben-glow', 'ground', 'shadow', 'paper']) this.goal[name] = readColor(this.canvas, `--${name}`)
-    this.strength = Number(getComputedStyle(this.canvas).getPropertyValue('--shadow-strength')) || 0.3
+    for (const name of ['you', 'you-light', 'you-glow', 'ben', 'ben-light', 'ben-glow', 'ground', 'shadow', 'paper']) this.goal[name] = readColor(this.canvas, `--bill-${name}`)
+    this.strength = Number(getComputedStyle(this.canvas).getPropertyValue('--bill-shadow-strength')) || 0.3
     this.act?.recolor()
   }
 

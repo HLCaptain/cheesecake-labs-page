@@ -53,7 +53,7 @@ export class Paper {
   recolor(element: Element) {
     const style = getComputedStyle(element)
     const read = (name: string) => style.getPropertyValue(name).trim()
-    this.colors = { paper: read('--paper'), ink: read('--ink'), soft: read('--ink-soft'), you: read('--you-mark'), ben: read('--ben-mark') }
+    this.colors = { paper: read('--bill-paper'), ink: read('--bill-ink'), soft: read('--bill-ink-soft'), you: read('--bill-you-mark'), ben: read('--bill-ben-mark') }
     this.dirty = true
   }
 
