@@ -55,6 +55,7 @@ All are optional and read at build time; see `.env.example`.
 
 | Variable | Effect |
 |---|---|
-| `VITE_FORMSPREE_MINDSHIFT_ID`, `VITE_FORMSPREE_CHEESECAKE_ID` | Formspree form IDs. Without one, that contact form cannot send. |
+| `VITE_FORMSPREE_MINDSHIFT_ID` | Formspree form ID. Without it, the MindShift contact form cannot send. |
 | `VITE_PUBLIC_POSTHOG_KEY`, `VITE_PUBLIC_POSTHOG_HOST` | Turn on PostHog. Without a key the library is not downloaded. |
+| `SKETCHES` | `all`, or names separated by commas: adds the rough ideas in `src/sketches/` at `/sketch`. Never set on a host. |
 | `CF_PAGES` | `1` selects history routing and prerendered pages. |

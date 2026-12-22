@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { createServer, type Plugin } from 'vite'
+import { sketches } from './sketches'
 import { home, routes, siteOrigin, type RouteMeta } from '../src/site'
 
 const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -40,8 +41,8 @@ async function renderBodies(root: string, pages: RouteMeta[]) {
     appType: 'custom',
     server: { middlewareMode: true, hmr: false, ws: false },
     optimizeDeps: { noDiscovery: true },
-    define: { 'import.meta.env.VITE_ROUTER_MODE': JSON.stringify('history') },
-    plugins: [react()],
+    define: { 'import.meta.env.VITE_ROUTER_MODE': JSON.stringify('history'), 'import.meta.env.VITE_SKETCHES': 'false' },
+    plugins: [react(), sketches('')],
   })
   try {
     const { render } = (await server.ssrLoadModule('/src/prerender-entry.tsx')) as { render: (path: string) => string }

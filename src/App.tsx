@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, HashRouter, Routes, Route, useLocation } from 'react-router-dom'
 import BrandPage from './components/BrandPage'
 import Legal from './components/Legal'
@@ -8,6 +8,9 @@ import TermsBody from './content/legal/terms'
 import { mindshift } from './content/mindshift'
 import Landing from './pages/Landing'
 import { routeFor, siteOrigin } from './site'
+
+// Rough ideas, only in builds that ask for them; the constant removes the import from every other build.
+const Sketches = import.meta.env.VITE_SKETCHES ? lazy(() => import('./pages/Sketches')) : null
 
 const Router = import.meta.env.VITE_ROUTER_MODE === 'history' ? BrowserRouter : HashRouter
 
@@ -58,6 +61,7 @@ export function Pages() {
             element={<Legal title="Terms & Conditions" other={{ to: '/mindshift/privacy', label: 'Privacy Policy' }}><TermsBody /></Legal>}
           />
           <Route path="/cheesecake" element={<Landing />} />
+          {Sketches && <Route path="/sketch/:name?" element={<Suspense><Sketches /></Suspense>} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
