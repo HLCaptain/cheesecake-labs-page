@@ -25,6 +25,7 @@ export const mindshift: Brand = {
   legalLinks: [
     { to: '/mindshift/privacy', label: 'Privacy Policy' },
     { to: '/mindshift/terms', label: 'Terms & Conditions' },
+    { to: '/mindshift/delete-account', label: 'Delete account' },
   ],
   hero: {
     badge: 'Coming Soon — Currently in Prototyping',

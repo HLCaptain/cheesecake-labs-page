@@ -35,6 +35,12 @@ export const routes: RouteMeta[] = [
     favicon: 'favicon-mindshift.svg',
   },
   {
+    path: '/mindshift/delete-account',
+    title: 'Delete Account — MindShift',
+    description: 'Request deletion of your MindShift account and learn what is removed, what remains on your device, and how store subscriptions are handled.',
+    favicon: 'favicon-mindshift.svg',
+  },
+  {
     path: '/cheesecake',
     title: 'CheeseCake Labs — Next-Gen AI Development',
     description: 'CheeseCake Labs — AI-powered outsourcing for enterprise frontend and app development. Ship beautiful products faster with our AI agents and elite developers.',

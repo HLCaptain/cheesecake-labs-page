@@ -11,12 +11,23 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  webServer: {
-    command: 'npm run preview -- --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm run preview -- --host 127.0.0.1',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      // The form ID is fixed at build time, so the test of a sent request needs its own build.
+      // --bypass-lock: Vite otherwise refuses a second preview server for the same project.
+      command: 'npx vite build --outDir dist-e2e-form && npm run preview -- --bypass-lock --host 127.0.0.1 --port 4174 --strictPort --outDir dist-e2e-form',
+      env: { VITE_FORMSPREE_MINDSHIFT_ID: 'e2e-test-form' },
+      url: 'http://127.0.0.1:4174',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
   projects: [
     {
       name: 'desktop-chromium',

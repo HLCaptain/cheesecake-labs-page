@@ -95,7 +95,7 @@ export default function Footer({ brand }: { brand: Brand }) {
             &copy; {new Date().getFullYear()} {fullName}. All rights reserved.
           </p>
           {brand.legalLinks.length > 0 && (
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               {brand.legalLinks.map((link) => (
                 <Link key={link.to} to={link.to} className={`text-xs ${linkClass}`}>
                   {link.label}

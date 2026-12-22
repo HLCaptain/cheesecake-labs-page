@@ -12,7 +12,7 @@ const test = base.extend({
   },
 })
 
-for (const path of ['/mindshift', '/mindshift/privacy', '/mindshift/terms', '/cheesecake']) {
+for (const path of ['/mindshift', '/mindshift/privacy', '/mindshift/terms', '/mindshift/delete-account', '/cheesecake']) {
   test(`direct entry, refresh and metadata: ${path}`, async ({ page }) => {
     await page.goto(entry(path))
     await expect(page.locator('h1').first()).toBeVisible()
