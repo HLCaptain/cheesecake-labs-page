@@ -28,7 +28,7 @@ A merge to `main` publishes both.
 These URLs must keep working. `tests/e2e/routing.spec.cjs` guards them in both builds.
 
 - Released MindShift app builds open `https://hlcaptain.github.io/cheesecake-labs-page/#/mindshift/privacy` and `.../#/mindshift/terms`. That is why the hash build, the repository name, the relative `base` in `vite.config.ts` and `deploy.yml` stay.
-- On Cloudflare: `/`, `/mindshift`, `/mindshift/privacy`, `/mindshift/terms`, `/cheesecake`, and the old `/#/…` form of each, which `src/routing.ts` rewrites to the path.
+- On Cloudflare: `/`, `/mindshift`, `/mindshift/privacy`, `/mindshift/terms`, `/mindshift/delete-account`, `/cheesecake`, and the old `/#/…` form of each, which `src/routing.ts` rewrites to the path.
 
 ## Where things are
 
@@ -43,12 +43,16 @@ These URLs must keep working. `tests/e2e/routing.spec.cjs` guards them in both b
 
 Add a page by adding its route to `src/site.ts` and to the `<Routes>` in `src/App.tsx`.
 
+## Account deletion
+
+`/mindshift/delete-account` explains the in-app deletion and lets people who no longer have the App send a request through the MindShift Formspree form. The request deletes nothing by itself: support must verify ownership first. The procedure in [`docs/account-deletion-support-runbook.md`](docs/account-deletion-support-runbook.md) is a draft, and its TODOs must be settled before the page goes live.
+
 ## Environment variables
 
 All are optional and read at build time; see `.env.example`.
 
 | Variable | Effect |
 |---|---|
-| `VITE_FORMSPREE_MINDSHIFT_ID`, `VITE_FORMSPREE_CHEESECAKE_ID` | Formspree form IDs. Without one, that contact form cannot send. |
+| `VITE_FORMSPREE_MINDSHIFT_ID`, `VITE_FORMSPREE_CHEESECAKE_ID` | Formspree form IDs. Without one, that contact form cannot send. The MindShift ID also receives account-deletion requests. |
 | `VITE_PUBLIC_POSTHOG_KEY`, `VITE_PUBLIC_POSTHOG_HOST` | Turn on PostHog. Without a key the library is not downloaded. |
 | `CF_PAGES` | `1` selects history routing and prerendered pages. |

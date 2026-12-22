@@ -4,12 +4,16 @@ import BrandPage from './components/BrandPage'
 import Legal from './components/Legal'
 import NotFound from './components/NotFound'
 import { cheesecake } from './content/cheesecake'
+import DeleteAccountBody, { deleteAccountLead } from './content/legal/delete-account'
 import PrivacyBody from './content/legal/privacy'
 import TermsBody from './content/legal/terms'
 import { mindshift } from './content/mindshift'
 import { routes, siteOrigin } from './site'
 
 const Router = import.meta.env.VITE_ROUTER_MODE === 'history' ? BrowserRouter : HashRouter
+
+/** The MindShift documents a page links to in its footer: all but itself. */
+const otherDocuments = (path: string) => mindshift.legalLinks.filter((link) => link.to !== path)
 
 const setAttribute = (selector: string, name: string, value: string) => document.querySelector(selector)?.setAttribute(name, value)
 
@@ -71,11 +75,15 @@ function App() {
           <Route path="/mindshift" element={<BrandPage brand={mindshift} {...themeProps} />} />
           <Route
             path="/mindshift/privacy"
-            element={<Legal title="Privacy Policy" other={{ to: '/mindshift/terms', label: 'Terms & Conditions' }} {...themeProps}><PrivacyBody /></Legal>}
+            element={<Legal title="Privacy Policy" links={otherDocuments('/mindshift/privacy')} {...themeProps}><PrivacyBody /></Legal>}
           />
           <Route
             path="/mindshift/terms"
-            element={<Legal title="Terms & Conditions" other={{ to: '/mindshift/privacy', label: 'Privacy Policy' }} {...themeProps}><TermsBody /></Legal>}
+            element={<Legal title="Terms & Conditions" links={otherDocuments('/mindshift/terms')} {...themeProps}><TermsBody /></Legal>}
+          />
+          <Route
+            path="/mindshift/delete-account"
+            element={<Legal title="Delete your MindShift account" lead={deleteAccountLead} links={otherDocuments('/mindshift/delete-account')} {...themeProps}><DeleteAccountBody /></Legal>}
           />
           <Route path="/cheesecake" element={<BrandPage brand={cheesecake} {...themeProps} />} />
           <Route path="*" element={<NotFound />} />

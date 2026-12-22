@@ -18,6 +18,7 @@ const brands = [
 const legal = [
   { name: 'privacy', path: '/mindshift/privacy' },
   { name: 'terms', path: '/mindshift/terms' },
+  { name: 'delete-account', path: '/mindshift/delete-account' },
 ]
 
 // Same hero canvas on every run: seeded Math.random, and animation frames run

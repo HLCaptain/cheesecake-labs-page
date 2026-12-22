@@ -21,6 +21,9 @@
   --color-accent-text-hover: #2dd4bf;
   --color-on-accent: #0a0a0f;
 
+  /* Error text on any surface; darker in the light theme to keep 4.5:1. */
+  --color-danger-text: #f87171;
+
   /* Tailwind 3 reds, which the form error states were designed with. */
   --color-red-400: #f87171;
   --color-red-500: #ef4444;
@@ -36,6 +39,7 @@
   --color-line: rgba(17, 24, 39, 0.12);
   --color-accent-text: #0f766e;
   --color-accent-text-hover: #115e59;
+  --color-danger-text: #b91c1c;
   --scrollbar-track: #f3f4f6;
   --scrollbar-thumb: #d1d5db;
   --selection-bg: rgba(245, 158, 11, 0.25);

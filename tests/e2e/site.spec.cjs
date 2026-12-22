@@ -6,6 +6,7 @@ const routes = [
   { path: '/mindshift', title: 'MindShift — Digital Wellbeing', heading: 'Your time, your choice.' },
   { path: '/mindshift/privacy', title: 'Privacy Policy — MindShift', heading: 'Privacy Policy' },
   { path: '/mindshift/terms', title: 'Terms & Conditions — MindShift', heading: 'Terms & Conditions' },
+  { path: '/mindshift/delete-account', title: 'Delete Account — MindShift', heading: 'Delete your MindShift account' },
   { path: '/cheesecake', title: 'CheeseCake Labs — Next-Gen AI Development', heading: 'Where AI meets thoughtful design.' },
 ]
 

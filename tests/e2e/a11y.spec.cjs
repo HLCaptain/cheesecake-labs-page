@@ -4,7 +4,7 @@ const { test, expect, entry } = require('./helpers.cjs')
 // Reduced motion shows every section at once, so axe sees the whole page.
 test.use({ reducedMotion: 'reduce' })
 
-const routes = ['/mindshift', '/mindshift/privacy', '/mindshift/terms', '/cheesecake']
+const routes = ['/mindshift', '/mindshift/privacy', '/mindshift/terms', '/mindshift/delete-account', '/cheesecake']
 
 for (const path of routes) {
   for (const theme of ['dark', 'light']) {
