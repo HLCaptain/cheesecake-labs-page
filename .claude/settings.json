@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "android-skills@android-skills": false,
+    "kotlin-agent-skills@Kotlin": false
+  }
+}
