@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import ThemeToggle, { type ThemeProps } from './ThemeToggle'
+import ThemeMenu from './ThemeMenu'
 
-interface LegalProps extends ThemeProps {
+interface LegalProps {
   title: string
   /** The other legal page, linked from the footer. */
   other: { to: string; label: string }
@@ -12,7 +12,7 @@ interface LegalProps extends ThemeProps {
 const footerLinkClass = 'text-xs text-muted hover:text-accent-text transition-colors duration-200'
 
 /** Page shell for the MindShift legal texts. */
-export default function Legal({ title, other, children, ...themeProps }: LegalProps) {
+export default function Legal({ title, other, children }: LegalProps) {
   const year = new Date().getFullYear()
 
   return (
@@ -27,7 +27,7 @@ export default function Legal({ title, other, children, ...themeProps }: LegalPr
               Mind<span className="text-accent-text">Shift</span>
             </span>
           </Link>
-          <ThemeToggle {...themeProps} />
+          <ThemeMenu />
         </div>
       </header>
 

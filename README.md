@@ -1,6 +1,6 @@
 # cheesecake-labs-page
 
-The public site for [MindShift](https://cheesecakelabs.dev/mindshift) and CheeseCake Labs: a Vite, React and Tailwind single-page app.
+The public site for CheeseCake Labs and its apps, [MindShift](https://cheesecakelabs.dev/mindshift) among them: a Vite, React and Tailwind single-page app.
 
 ## Commands
 
@@ -10,8 +10,9 @@ The public site for [MindShift](https://cheesecakelabs.dev/mindshift) and Cheese
 | `npm run dev` | Dev server with hash routing. |
 | `npm run build` | Type-check, then build `dist/` with hash routing (the GitHub Pages build). |
 | `CF_PAGES=1 npm run build` | Build `dist/` with history routing (the Cloudflare build). |
+| `npm run test:unit` | Run the unit tests (the arithmetic behind the receipt). |
 | `npm run test:e2e:install` | Download the browser the tests use (once). |
-| `npm run test:e2e` | Run the Playwright tests against `dist/`. Set `CF_PAGES=1` if the build had it. |
+| `npm run test:e2e` | Run the Playwright tests against `dist/`. Set `CF_PAGES=1` if the build had it. `TEST_DIST` and `TEST_PORT` point the run at another folder and port, so both builds can be tested side by side. |
 | `node scripts/screenshots.cjs <label>` | Render every page and state to `review/media/<label>-*.png` (gitignored), to compare before and after a visual change. |
 
 ## Two hosts, two builds
@@ -35,10 +36,15 @@ These URLs must keep working. `tests/e2e/routing.spec.cjs` guards them in both b
 | Path | Holds |
 |---|---|
 | `src/site.ts` | The routes table: path, title, description, favicon. It feeds the router's known routes, the per-route metadata, the sitemap and the prerendered pages. |
-| `src/content/` | All copy as data: one file per brand, and the legal texts. |
+| `src/content/` | All copy as data: MindShift's page, and the legal texts. |
 | `src/components/` | One set of components; the brand is passed in as data. |
-| `src/index.css` | Theme tokens (light and dark, accent per brand) and the few custom styles. |
-| `scripts/prerender.ts` | Build step: writes `sitemap.xml` and, in the Cloudflare build, `<route>.html` with that route's title, description and canonical for crawlers that run no JavaScript. |
+| `src/pages/` | The studio's pages. `Landing.tsx` is `/`; `/cheesecake` is an old address that shows it too. |
+| `src/apps/` | The apps as data (`apps.ts`), their marks (`AppMark.tsx`; dropping `icons/<id>.svg` in replaces a mark everywhere), and one folder per app with its act: the object a visitor handles on the landing. |
+| `src/stage/` | The canvas behind the landing: the moving field of colour and the shadow under an act. It is loaded only by pages that have an act. |
+| `src/tokens.css` | The studio's colours, light and dark. No other file holds colour values for the studio's pages. |
+| `src/theme.ts` | System, light or dark. The inline script in `index.html` applies the same rule before the first paint. |
+| `src/index.css` | Tokens and styles of the older MindShift pages, and the theme menu. |
+| `scripts/prerender.ts` | Build step: writes `sitemap.xml` and, in the Cloudflare build, `<route>.html` with that route's title, description and canonical for crawlers that run no JavaScript. The landing is rendered whole. |
 | `tests/e2e/` | Routing contract, accessibility (axe) and content tests. |
 
 Add a page by adding its route to `src/site.ts` and to the `<Routes>` in `src/App.tsx`.

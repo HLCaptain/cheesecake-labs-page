@@ -12,7 +12,19 @@ export interface RouteMeta {
   ogDescription?: string
   /** File in public/. */
   favicon: string
-  keywords?: string
+  /** The address search engines should keep, when several show the same page. */
+  canonical?: string
+  /** Render the whole page into the Cloudflare build's HTML, not only its head. */
+  body?: boolean
+}
+
+/** The studio's landing. index.html is its page, so it is not one of `routes`. */
+export const home: RouteMeta = {
+  path: '/',
+  title: 'CheeseCake Labs: small apps, one job each',
+  description: 'CheeseCake Labs makes small apps that do one job each. SplitEasy splits the bill, MindShift gives you your time back.',
+  favicon: 'favicon.svg',
+  body: true,
 }
 
 export const routes: RouteMeta[] = [
@@ -34,12 +46,8 @@ export const routes: RouteMeta[] = [
     description: 'By downloading, installing, or using the MindShift mobile application, you agree to be bound by these Terms and Conditions.',
     favicon: 'favicon-mindshift.svg',
   },
-  {
-    path: '/cheesecake',
-    title: 'CheeseCake Labs — Next-Gen AI Development',
-    description: 'CheeseCake Labs — AI-powered outsourcing for enterprise frontend and app development. Ship beautiful products faster with our AI agents and elite developers.',
-    ogDescription: 'Accelerate your product development with AI agents and elite human developers.',
-    favicon: 'favicon.svg',
-    keywords: 'AI development, enterprise software, frontend development, outsourcing, React, mobile apps',
-  },
+  // An old address of the studio. It shows the landing.
+  { ...home, path: '/cheesecake', canonical: '/' },
 ]
+
+export const routeFor = (pathname: string) => [home, ...routes].find((route) => route.path === (pathname.replace(/\/$/, '') || '/'))

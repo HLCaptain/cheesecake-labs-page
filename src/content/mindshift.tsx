@@ -20,7 +20,7 @@ export const mindshift: Brand = {
     { label: 'Contact', href: '#ms-contact' },
   ],
   cta: 'Get Started',
-  crossLink: { to: '/cheesecake', emoji: '🍰', label: 'CheeseCake Labs' },
+  crossLink: { to: '/', emoji: '🍰', label: 'CheeseCake Labs' },
   blurb: 'A digital wellbeing app that helps people build healthier habits through customizable app blocking and personalized activity suggestions.',
   legalLinks: [
     { to: '/mindshift/privacy', label: 'Privacy Policy' },

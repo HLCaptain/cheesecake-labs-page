@@ -1,13 +1,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { Plugin } from 'vite'
-import { routes, siteOrigin, type RouteMeta } from '../src/site'
+import react from '@vitejs/plugin-react'
+import { createServer, type Plugin } from 'vite'
+import { home, routes, siteOrigin, type RouteMeta } from '../src/site'
 
 const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /** The built index.html with one route's metadata in its head. Throws if a tag is missing. */
 function withRouteMeta(html: string, route: RouteMeta): string {
-  const url = siteOrigin + route.path
+  const url = siteOrigin + (route.canonical ?? route.path)
   const replacements: [RegExp, string][] = [
     [/(<title>)[^<]*(<\/title>)/, route.title],
     [/(<meta name="description" content=")[^"]*(")/, route.description],
@@ -21,41 +22,84 @@ function withRouteMeta(html: string, route: RouteMeta): string {
     if (!pattern.test(html)) throw new Error(`prerender: index.html has no match for ${pattern}`)
     html = html.replace(pattern, (_, before, after) => before + escapeAttribute(value) + after)
   }
-  // index.html carries the studio's keywords; other pages get their own or none.
-  const keywords = route.keywords ? `<meta name="keywords" content="${escapeAttribute(route.keywords)}" />` : ''
-  return html.replace(/<meta name="keywords"[^>]*>/, keywords)
+  return html
+}
+
+const preload = (files: string[], font: string, base: string) => {
+  const file = files.find((name) => name.includes(`${font}-`) && name.endsWith('.woff2'))
+  if (!file) throw new Error(`prerender: no font file for ${font}`)
+  return `\n    <link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${file}" />`
+}
+
+/** Renders the pages that asked for it, with the site's own components. */
+async function renderBodies(root: string, pages: RouteMeta[]) {
+  const server = await createServer({
+    root,
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false },
+    optimizeDeps: { noDiscovery: true },
+    define: { 'import.meta.env.VITE_ROUTER_MODE': JSON.stringify('history') },
+    plugins: [react()],
+  })
+  try {
+    const { render } = (await server.ssrLoadModule('/src/prerender-entry.tsx')) as { render: (path: string) => string }
+    return new Map(pages.map(({ path }) => [path, render(path)]))
+  } finally {
+    await server.close()
+  }
 }
 
 /**
  * Writes the sitemap and, for the history-routing build, one HTML file per route
- * so crawlers and link previews that run no JavaScript see that route's metadata.
+ * so crawlers and link previews that run no JavaScript see that route's metadata,
+ * and the whole landing.
  *
  * Files are `<route>.html`, not `<route>/index.html`: Cloudflare serves the first at
  * `/route` and would redirect the second to `/route/`.
- * shortcut: only the head is prerendered, the body still needs JavaScript; render
- * the React tree here when a crawler must read the page text.
+ * The hash build gets no body: every address there is the same file, so a legal
+ * page would flash the landing first.
  */
 export function prerender(historyRouting: boolean): Plugin {
   let outDir = 'dist'
+  let root = '.'
   return {
     name: 'prerender-route-metadata',
     apply: 'build',
     configResolved(config) {
+      root = config.root
       outDir = join(config.root, config.build.outDir)
     },
-    writeBundle() {
-      const urls = ['/', ...routes.map((route) => route.path)].map((path) => `  <url><loc>${siteOrigin}${path}</loc></url>`)
+    // The text font starts loading with the page instead of after the styles, so words do not jump.
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, { bundle }) => html.replace('</title>', () => `</title>${preload(Object.keys(bundle ?? {}), 'instrument-sans-latin-wght', historyRouting ? '/' : './')}`),
+    },
+    async writeBundle(_, bundle) {
+      const pages = [home, ...routes]
+      const urls = pages.filter((route) => !route.canonical).map(({ path }) => `  <url><loc>${siteOrigin}${path}</loc></url>`)
       writeFileSync(
         join(outDir, 'sitemap.xml'),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
       )
       // The hash build uses relative asset URLs, which only resolve from the root page.
       if (!historyRouting) return
-      const html = readFileSync(join(outDir, 'index.html'), 'utf8')
-      for (const route of routes) {
-        const file = join(outDir, `${route.path}.html`)
+      const shell = readFileSync(join(outDir, 'index.html'), 'utf8')
+      const bodies = await renderBodies(root, pages.filter((route) => route.body))
+      for (const route of pages) {
+        const file = join(outDir, route.path === '/' ? 'index.html' : `${route.path}.html`)
+        const body = bodies.get(route.path)
+        const html = withRouteMeta(shell, route)
         mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, withRouteMeta(html, route))
+        writeFileSync(
+          file,
+          body
+            ? html
+                .replace('</title>', () => `</title>${preload(Object.keys(bundle), 'anybody-latin-wdth', '/')}`)
+                .replace('<div id="root"></div>', () => `<div id="root" data-page="${route.path}">${body}</div>`)
+            : html,
+        )
       }
     },
   }

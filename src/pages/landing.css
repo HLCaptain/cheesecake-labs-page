@@ -1,0 +1,293 @@
+/* The studio's pages. Colours come from src/tokens.css only. */
+.studio {
+  --gutter: 5.128cqw;
+  container-type: inline-size;
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--type);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.opening {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(100svh, 36rem);
+  overflow: clip;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* The field's two colours, for the moment before it is drawn and for browsers that cannot draw it. */
+  background: linear-gradient(100deg, var(--you), var(--you-light) 40%, var(--ben-light) 60%, var(--ben));
+}
+
+.backdrop canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: appear 0.6s ease-out;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+.studio-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+  padding-inline: var(--gutter);
+}
+
+.studio-name {
+  font: 800 1.125rem/1 var(--font-display);
+  padding-block: 0.875rem;
+}
+
+.studio-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  /* The icon's own padding hangs into the gutter, so the drawing lines up with the title's edge. */
+  margin-right: -0.6875rem;
+}
+
+.quiet-link {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-weight: 600;
+}
+
+.stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+/*
+ * The statement always fills the full width in two lines. The letters get wider,
+ * not the lines longer: each step pairs a letter width with the size at which
+ * both lines measure exactly the content width (ratios measured in the font).
+ */
+.statement {
+  --fit: 3.972;
+  --one: 66%;
+  --two: 58.5%;
+  position: relative;
+  z-index: 2;
+  padding: 0.25rem var(--gutter) 0;
+  font: 800 calc((100cqw - 2 * var(--gutter)) / var(--fit)) / 0.86 var(--font-display);
+  letter-spacing: -0.02em;
+  outline: none;
+  pointer-events: none;
+}
+
+.statement-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.statement-one { font-stretch: var(--one); }
+.statement-two { font-stretch: var(--two); }
+.statement-two > span { display: inline-block; will-change: transform; }
+
+@media (min-aspect-ratio: 5 / 8) {
+  .statement { --fit: 5.5; --one: 90%; --two: 78.75%; }
+}
+
+@media (min-aspect-ratio: 5 / 4) {
+  .statement { --fit: 7.543; --one: 122%; --two: 105.75%; }
+}
+
+@media (min-aspect-ratio: 9 / 5) {
+  .statement { --fit: 9.327; --one: 150%; --two: 129.5%; }
+}
+
+.act-slot {
+  position: relative;
+  z-index: 1;
+  /* The receipt starts behind the feet of the letters it hangs from. */
+  margin: -0.55rem var(--gutter) 2.25rem;
+}
+
+.grip {
+  position: absolute;
+  z-index: 3;
+  top: -2.25rem;
+  left: -2.25rem;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--grip-type);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+.grip[hidden] { display: none; }
+
+.grip::before {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--grip);
+  box-shadow: var(--lift);
+  transition: scale 0.18s ease-out;
+}
+
+.grip:not([data-shown='true']) { opacity: 0; pointer-events: none; }
+.grip[data-held]::before { scale: 1.12; }
+.grip[data-held] { cursor: grabbing; }
+.grip:focus-visible::before { outline: 3px solid var(--type); outline-offset: 3px; }
+
+.app-line {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 var(--gutter) max(1rem, env(safe-area-inset-bottom));
+}
+
+.app-line h2 {
+  flex: 1;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+
+.app-line strong {
+  display: block;
+  font: 800 1.1875rem/1.15 var(--font-display);
+}
+
+.app-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 27%;
+}
+
+.app-mark-letter {
+  background: linear-gradient(150deg, var(--raised), var(--you-mark));
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.again {
+  background: var(--raised);
+  color: var(--raised-type);
+  box-shadow: var(--lift);
+  transition: opacity 0.25s, scale 0.25s;
+}
+
+.again:disabled { opacity: 0; scale: 0.7; }
+
+.open-app {
+  flex: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--type);
+  color: var(--ground);
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.studio :is(a, button):active { scale: 0.96; }
+.studio :is(a, button):focus-visible { outline: 3px solid var(--type); outline-offset: 3px; border-radius: 999px; }
+
+/* Wide screens: the receipt hangs to the right of the middle, the app's name stands free on the left. */
+@media (min-aspect-ratio: 5 / 4) {
+  .act-slot { margin-left: 46cqw; margin-bottom: 3.75rem; margin-top: -0.9rem; }
+  .app-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    flex-wrap: wrap;
+    max-width: 44cqw;
+    padding-bottom: 3rem;
+  }
+  .app-line .app-mark { display: none; }
+  .app-line h2 { flex-basis: 100%; font-size: clamp(1.25rem, 2.4cqw, 2.25rem); }
+  .app-line strong { font-size: 1.7em; }
+  .app-line .open-app { order: 1; }
+  .app-line .again { order: 2; }
+}
+
+/* The finished receipt as plain text: seen without JavaScript or WebGL, and read by screen readers beside the drawn one. */
+.plain-receipt {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+}
+
+.plain-receipt dl {
+  align-self: start;
+  width: min(48%, 14rem);
+  padding-top: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.25rem 0.25rem 0.75rem 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.plain-receipt dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.plain-sum { margin-top: 0.5rem; font-weight: 800; }
+.plain-sum[data-person='you'] { background: var(--you-mark); }
+.plain-sum[data-person='ben'] { background: var(--ben-mark); }
+
+.act-slot:not([data-drawn='never']) .plain-receipt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.studio-footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 2.5rem 1.5rem;
+  padding: 4rem var(--gutter) 2rem;
+}
+
+.studio-footer h2 { font: 800 1.5rem/1.1 var(--font-display); }
+.studio-footer li a { display: inline-block; padding-block: 0.6875rem; font-weight: 500; }
+.studio-footer li a:hover, .quiet-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.studio-footer ul { margin-top: 0.5rem; }
+.studio-footer p { grid-column: 1 / -1; color: var(--type-soft); font-size: 0.875rem; }

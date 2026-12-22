@@ -4,19 +4,17 @@ const { test, expect, entry } = require('./helpers.cjs')
 // Reduced motion shows every section at once, so axe sees the whole page.
 test.use({ reducedMotion: 'reduce' })
 
-const routes = ['/mindshift', '/mindshift/privacy', '/mindshift/terms', '/cheesecake']
+const routes = ['/', '/mindshift', '/mindshift/privacy', '/mindshift/terms']
 
 for (const path of routes) {
   for (const theme of ['dark', 'light']) {
     test(`axe finds nothing serious: ${path} (${theme})`, async ({ page }) => {
-      await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme)
+      await page.addInitScript((value) => window.localStorage.setItem('color-scheme', value), theme)
       await page.goto(entry(path))
       await expect(page.locator('h1').first()).toBeVisible()
-      // The stored theme is applied after the first paint; let its colour transitions finish.
+      // Let entrance transitions finish.
       await page.waitForFunction(() => document.getAnimations().length === 0)
       const axe = new AxeBuilder({ page })
-      // Amber on white fails contrast; its fix is an open design decision (STATE.md), teal is fixed.
-      if (path === '/cheesecake' && theme === 'light') axe.disableRules(['color-contrast'])
       const { violations } = await axe.analyze()
       const serious = violations
         .filter((violation) => ['serious', 'critical'].includes(violation.impact))
@@ -53,12 +51,12 @@ test('reduced motion shows all content without waiting for scroll', async ({ pag
   expect(hidden).toBe(0)
 })
 
-for (const { path, brand } of [{ path: '/cheesecake', brand: 'CheeseCake Labs — Home' }, { path: '/mindshift', brand: 'MindShift — Home' }]) {
+for (const { path, brand } of [{ path: '/mindshift', brand: 'MindShift — Home' }]) {
   test(`${path} keeps mobile header controls reachable without overlap`, async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the menu button exists only at phone width')
     await page.goto(entry(path))
     const boxes = []
-    for (const control of [page.getByRole('banner').getByLabel(brand), page.getByRole('button', { name: /switch to (light|dark) mode/i }), page.getByRole('button', { name: /open menu/i })]) {
+    for (const control of [page.getByRole('banner').getByLabel(brand), page.getByRole('button', { name: 'Theme' }), page.getByRole('button', { name: /open menu/i })]) {
       await expect(control).toBeVisible()
       boxes.push(await control.boundingBox())
     }
@@ -71,3 +69,23 @@ for (const { path, brand } of [{ path: '/cheesecake', brand: 'CheeseCake Labs �
     expect(themeBox.x + themeBox.width).toBeLessThanOrEqual(menuBox.x)
   })
 }
+
+test('theme follows the system until one is pinned', async ({ page }) => {
+  const theme = page.locator('html')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(entry('/'))
+  await expect(theme).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(theme).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'Theme' }).click()
+  await page.getByRole('radio', { name: 'Dark' }).check({ force: true })
+  await expect(theme).toHaveAttribute('data-theme', 'dark')
+  await page.reload()
+  await expect(theme).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: 'Theme' }).click()
+  await page.getByRole('radio', { name: 'System' }).check({ force: true })
+  await expect(theme).toHaveAttribute('data-theme', 'light')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('radio')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Theme' })).toBeFocused()
+})

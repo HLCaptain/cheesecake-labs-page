@@ -1,8 +1,11 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import './tokens.css';
 
 /* Dark theme and the MindShift accent are the defaults; the selectors below override them. */
 @theme static {
-  --font-sans: Inter, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
 
   --color-page: #0a0a0f;
   --color-alt: #0d0d14;
@@ -39,15 +42,6 @@
   --scrollbar-track: #f3f4f6;
   --scrollbar-thumb: #d1d5db;
   --selection-bg: rgba(245, 158, 11, 0.25);
-}
-
-[data-brand='cheesecake'] {
-  --color-accent: #f59e0b;
-  --color-accent-hover: #fbbf24;
-  --color-accent-dark: #d97706;
-  --color-accent-darker: #b45309;
-  --color-accent-text: #f59e0b;
-  --color-accent-text-hover: #fbbf24;
 }
 
 @layer base {
@@ -163,3 +157,36 @@
 .delay-300 { transition-delay: 300ms; }
 .delay-400 { transition-delay: 400ms; }
 .delay-500 { transition-delay: 500ms; }
+
+/* Shared by the studio's pages and the older ones. */
+.theme-menu { position: relative; }
+.theme-menu > button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+
+.theme-options {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 10;
+  width: 10rem;
+  padding: 0.375rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  color: var(--raised-type);
+  box-shadow: var(--lift);
+  font: 600 1rem/1.25 var(--font-text);
+  transform-origin: top right;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: menu-open 0.18s ease-out;
+  }
+}
+
+.theme-options label { position: relative; display: block; }
+.theme-options input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.theme-options span { display: block; padding: 0.75rem 0.875rem; border-radius: 0.875rem; }
+.theme-options input:checked + span { background: var(--edge); }
+.theme-options input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -2px; }
+
+@keyframes menu-open {
+  from { opacity: 0; scale: 0.92; }
+}

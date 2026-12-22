@@ -2,13 +2,13 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Brand } from '../brand'
 import { scrollToSection, scrollToTop } from '../scroll'
-import ThemeToggle, { type ThemeProps } from './ThemeToggle'
+import ThemeMenu from './ThemeMenu'
 
 const linkClass = 'text-sm text-muted hover:text-accent-text transition-colors duration-200'
 const underline = <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-accent transition-all duration-300 group-hover:w-full" />
 const ctaClass = 'px-4 py-2 text-sm font-medium rounded-lg bg-accent text-on-accent hover:bg-accent-hover transition-all duration-200'
 
-export default function NavBar({ brand, ...themeProps }: { brand: Brand } & ThemeProps) {
+export default function NavBar({ brand }: { brand: Brand }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const contact = `#${brand.contact.id}`
@@ -68,7 +68,7 @@ export default function NavBar({ brand, ...themeProps }: { brand: Brand } & Them
         </ul>
 
         <div className="hidden md:flex items-center gap-3">
-          <ThemeToggle {...themeProps} />
+          <ThemeMenu />
           <a href={contact} onClick={go(contact)} className={`${ctaClass} motion-safe:active:scale-95`}>
             {brand.cta}
           </a>
@@ -76,7 +76,7 @@ export default function NavBar({ brand, ...themeProps }: { brand: Brand } & Them
 
         {/* Mobile controls */}
         <div className="md:hidden flex shrink-0 items-center gap-2">
-          <ThemeToggle {...themeProps} />
+          <ThemeMenu />
           <button
             className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}

@@ -1,15 +1,17 @@
 const { readFileSync } = require('node:fs')
 const { test, expect, entry, historyMode } = require('./helpers.cjs')
 
+const dist = process.env.TEST_DIST ?? 'dist'
 const origin = 'https://cheesecakelabs.dev'
 const routes = [
   { path: '/mindshift', title: 'MindShift — Digital Wellbeing', heading: 'Your time, your choice.' },
   { path: '/mindshift/privacy', title: 'Privacy Policy — MindShift', heading: 'Privacy Policy' },
   { path: '/mindshift/terms', title: 'Terms & Conditions — MindShift', heading: 'Terms & Conditions' },
-  { path: '/cheesecake', title: 'CheeseCake Labs — Next-Gen AI Development', heading: 'Where AI meets thoughtful design.' },
+  { path: '/cheesecake', canonical: '/', title: 'CheeseCake Labs: small apps, one job each', heading: 'Small apps. One job each.' },
 ]
+const studio = { path: '/', title: 'CheeseCake Labs: small apps, one job each', heading: 'Small apps. One job each.' }
 
-for (const { path, title, heading } of routes) {
+for (const { path, title, heading } of [studio, ...routes]) {
   test(`title, description and heading: ${path}`, async ({ page }) => {
     await page.goto(entry(path))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
@@ -20,13 +22,16 @@ for (const { path, title, heading } of routes) {
     expect((await page.request.get(icon)).ok()).toBe(true)
   })
 
+}
+
+for (const { path, canonical = path, title } of routes) {
   test(`built HTML carries the route's metadata without JavaScript: ${path}`, async ({ request }) => {
     test.skip(!historyMode, 'the hash build serves every route from the root page')
     const escaped = title.replace(/&/g, '&amp;')
-    for (const html of [readFileSync(`dist${path}.html`, 'utf8'), await (await request.get(path)).text()]) {
+    for (const html of [readFileSync(`${dist}${path}.html`, 'utf8'), await (await request.get(path)).text()]) {
       expect(html).toContain(`<title>${escaped}</title>`)
-      expect(html).toContain(`<link rel="canonical" href="${origin}${path}" />`)
-      expect(html).toContain(`<meta property="og:url" content="${origin}${path}" />`)
+      expect(html).toContain(`<link rel="canonical" href="${origin}${canonical}" />`)
+      expect(html).toContain(`<meta property="og:url" content="${origin}${canonical}" />`)
       expect(html).toContain(`<meta property="og:title" content="${escaped}" />`)
       expect(html.match(/<meta name="description" content="[^"]+" \/>/g)).toHaveLength(1)
     }
@@ -34,24 +39,24 @@ for (const { path, title, heading } of routes) {
 }
 
 test('sitemap lists every route', () => {
-  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
-  for (const path of ['/', ...routes.map((route) => route.path)]) expect(sitemap).toContain(`<loc>${origin}${path}</loc>`)
-  expect(sitemap.match(/<loc>/g)).toHaveLength(routes.length + 1)
+  const sitemap = readFileSync(`${dist}/sitemap.xml`, 'utf8')
+  const listed = ['/', ...routes.filter((route) => !route.canonical).map((route) => route.path)]
+  for (const path of listed) expect(sitemap).toContain(`<loc>${origin}${path}</loc>`)
+  expect(sitemap.match(/<loc>/g)).toHaveLength(listed.length)
 })
 
 test('unknown path shows the not-found page', async ({ page }) => {
   await page.goto(entry('/no-such-page'))
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
-  await page.getByRole('link', { name: 'Back to MindShift' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your time, your choice.')
+  await page.getByRole('link', { name: 'Back to CheeseCake Labs' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Small apps. One job each.')
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
 })
 
 // Content smoke tests: each page still has its sections, its form and its links.
 for (const { path, sections, crossLink } of [
   { path: '/mindshift', sections: ['#ms-features', '#ms-how-it-works', '#ms-who-its-for', '#ms-contact'], crossLink: 'CheeseCake Labs' },
-  { path: '/cheesecake', sections: ['#features', '#how-it-works', '#why-us', '#contact'], crossLink: 'MindShift' },
 ]) {
   test(`brand page has its sections, form and footer: ${path}`, async ({ page }) => {
     await page.goto(entry(path))
@@ -105,3 +110,40 @@ test('footer links reach both legal pages from the MindShift page', async ({ pag
   await page.getByRole('contentinfo').getByRole('link', { name: 'Terms & Conditions' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms & Conditions')
 })
+
+test('the studio page links to contact and to every legal page', async ({ page }) => {
+  await page.goto(entry('/'))
+  const footer = page.getByRole('contentinfo')
+  for (const [name, path] of [['MindShift', '/mindshift'], ['Privacy Policy', '/mindshift/privacy'], ['Terms & Conditions', '/mindshift/terms']]) {
+    expect(await footer.getByRole('link', { name, exact: true }).getAttribute('href')).toMatch(new RegExp(`${path}$`))
+  }
+  await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click()
+  await expect(footer.getByRole('heading', { name: 'Contact' })).toBeInViewport()
+  expect(new URL(page.url()).hash).toBe(historyMode ? '' : '#/')
+})
+
+test('the built landing is whole without JavaScript, and is not shown for other addresses', async ({ browser, baseURL }) => {
+  test.skip(!historyMode, 'the hash build serves every route from one neutral page')
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
+  const page = await context.newPage()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Small apps. One job each.')
+  await expect(page.getByText('Truffle risotto').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open SplitEasy' })).toBeVisible()
+  await context.close()
+  for (const path of ['/mindshift.html', '/mindshift/privacy.html']) expect(readFileSync(dist + path, 'utf8')).not.toContain('id="root" data-page')
+})
+
+for (const path of ['/#/mindshift/privacy', '/no-such-page']) {
+  test(`the landing never flashes at ${path}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        const title = document.querySelector('h1.statement')
+        if (title && getComputedStyle(title).visibility === 'visible') window.__flashed = true
+      }).observe(document, { childList: true, subtree: true })
+    })
+    await page.goto(path)
+    if (historyMode || path.includes('#')) await expect(page.locator('h1')).not.toHaveText('Small apps. One job each.')
+    expect(await page.evaluate(() => window.__flashed ?? false)).toBe(!historyMode && !path.includes('#'))
+  })
+}

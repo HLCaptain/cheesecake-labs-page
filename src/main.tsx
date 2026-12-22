@@ -1,7 +1,8 @@
 import { StrictMode, type ReactNode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App'
 import { resolveLegacyHashRoute } from './routing'
+import { startTheme } from './theme'
 import './index.css'
 
 if (import.meta.env.VITE_ROUTER_MODE === 'history') {
@@ -9,8 +10,18 @@ if (import.meta.env.VITE_ROUTER_MODE === 'history') {
   if (target !== null) window.history.replaceState(window.history.state, '', target)
 }
 
-const root = createRoot(document.getElementById('root')!)
-const render = (app: ReactNode) => root.render(<StrictMode>{app}</StrictMode>)
+startTheme()
+
+const container = document.getElementById('root')!
+// The built HTML may already hold this page. Any other address that was answered with the landing starts empty.
+const page = container.dataset.page
+delete container.dataset.page
+const ready = page !== undefined && page === window.location.pathname
+const render = (app: ReactNode) => {
+  const tree = <StrictMode>{app}</StrictMode>
+  if (ready) hydrateRoot(container, tree)
+  else createRoot(container).render(tree)
+}
 
 const posthogKey = import.meta.env.VITE_PUBLIC_POSTHOG_KEY
 if (posthogKey) {

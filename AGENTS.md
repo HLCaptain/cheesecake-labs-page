@@ -1,6 +1,6 @@
 # cheesecake-labs-page
 
-The public site for MindShift and CheeseCake Labs: a Vite, React and Tailwind single-page app, published on two hosts.
+The public site for CheeseCake Labs and its apps: a Vite, React and Tailwind single-page app, published on two hosts.
 
 ## Two hosts, two builds
 
@@ -13,7 +13,7 @@ The public site for MindShift and CheeseCake Labs: a Vite, React and Tailwind si
 
 - A merge to `main` publishes both hosts, so merge only on the owner's yes.
 - Released MindShift app builds open `https://hlcaptain.github.io/cheesecake-labs-page/#/mindshift/privacy` and `.../#/mindshift/terms`. They cannot be changed after release, so the hash build, the repository name, the relative `base` in `vite.config.ts` and `deploy.yml` have to stay.
-- On Cloudflare, `/`, `/mindshift`, `/mindshift/privacy`, `/mindshift/terms`, `/cheesecake` and the old `/#/…` form of each keep working; `src/routing.ts` maps the old form.
+- On Cloudflare, `/`, `/mindshift`, `/mindshift/privacy`, `/mindshift/terms`, `/cheesecake` and the old `/#/…` form of each keep working; `src/routing.ts` maps the old form. `/cheesecake` shows the studio's landing.
 - Changes to legal text (privacy, terms) are published only after the owner approves the wording.
 
 ## Checks

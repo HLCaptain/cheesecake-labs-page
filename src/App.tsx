@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, HashRouter, Routes, Route, useLocation } from 'react-router-dom'
 import BrandPage from './components/BrandPage'
 import Legal from './components/Legal'
 import NotFound from './components/NotFound'
-import { cheesecake } from './content/cheesecake'
 import PrivacyBody from './content/legal/privacy'
 import TermsBody from './content/legal/terms'
 import { mindshift } from './content/mindshift'
-import { routes, siteOrigin } from './site'
+import Landing from './pages/Landing'
+import { routeFor, siteOrigin } from './site'
 
 const Router = import.meta.env.VITE_ROUTER_MODE === 'history' ? BrowserRouter : HashRouter
 
@@ -18,11 +18,10 @@ function RouteEffects() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
-    const canonical = new URL(pathname, siteOrigin).href
+    const route = routeFor(pathname)
+    const canonical = new URL(route?.canonical ?? pathname, siteOrigin).href
     setAttribute('link[rel="canonical"]', 'href', canonical)
     setAttribute('meta[property="og:url"]', 'content', canonical)
-
-    const route = routes.find((candidate) => candidate.path === pathname.replace(/\/$/, ''))
     if (!route) return
     document.title = route.title
     setAttribute('meta[name="description"]', 'content', route.description)
@@ -33,29 +32,10 @@ function RouteEffects() {
   return null
 }
 
-function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark'
-    try {
-      return window.localStorage.getItem('theme') === 'light' ? 'light' : 'dark'
-    } catch {
-      return 'dark'
-    }
-  })
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try {
-      window.localStorage.setItem('theme', theme)
-    } catch {
-      // Theme changes still work when browser storage is unavailable.
-    }
-  }, [theme])
-
-  const themeProps = { theme, onToggleTheme: () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark')) }
-
+/** Every page, without a router, so the build can render the landing to HTML as well. */
+export function Pages() {
   return (
-    <Router>
+    <>
       <RouteEffects />
       <div className="min-h-screen font-sans bg-page text-ink transition-colors duration-200">
         {/* A plain #anchor would replace the route when the hash is the route, so focus moves by script. */}
@@ -67,22 +47,28 @@ function App() {
           Skip to content
         </a>
         <Routes>
-          <Route path="/" element={<Navigate to="/mindshift" replace />} />
-          <Route path="/mindshift" element={<BrandPage brand={mindshift} {...themeProps} />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/mindshift" element={<BrandPage brand={mindshift} />} />
           <Route
             path="/mindshift/privacy"
-            element={<Legal title="Privacy Policy" other={{ to: '/mindshift/terms', label: 'Terms & Conditions' }} {...themeProps}><PrivacyBody /></Legal>}
+            element={<Legal title="Privacy Policy" other={{ to: '/mindshift/terms', label: 'Terms & Conditions' }}><PrivacyBody /></Legal>}
           />
           <Route
             path="/mindshift/terms"
-            element={<Legal title="Terms & Conditions" other={{ to: '/mindshift/privacy', label: 'Privacy Policy' }} {...themeProps}><TermsBody /></Legal>}
+            element={<Legal title="Terms & Conditions" other={{ to: '/mindshift/privacy', label: 'Privacy Policy' }}><TermsBody /></Legal>}
           />
-          <Route path="/cheesecake" element={<BrandPage brand={cheesecake} {...themeProps} />} />
+          <Route path="/cheesecake" element={<Landing />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
-    </Router>
+    </>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <Router>
+      <Pages />
+    </Router>
+  )
+}

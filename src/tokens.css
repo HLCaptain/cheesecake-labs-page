@@ -1,0 +1,51 @@
+/*
+ * The studio's own design tokens: the only place with colour values.
+ * Light is the base; the dark values are deep shades of the same hues, never black.
+ */
+:root {
+  --font-display: 'Anybody Variable', 'Arial Black', system-ui, sans-serif;
+  --font-text: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --ground: #a9e4cc;
+  --type: #0c2a22;
+  --type-soft: #22483d;
+  --raised: #f7fbf9;
+  --raised-type: #0c2a22;
+  --grip: #0c2a22;
+  --grip-type: #d8fbec;
+  --edge: rgb(12 42 34 / 0.14);
+  --lift: 0 1px 2px rgb(12 42 34 / 0.12), 0 8px 24px rgb(12 42 34 / 0.16);
+
+  --paper: #fdfcf8;
+  --ink: #16211d;
+  --ink-soft: #56625d;
+
+  /* The two people sharing the bill: your side of the page and Ben's. */
+  --you: #52d2a4;
+  --you-light: #b4f3d6;
+  --ben: #ff8b74;
+  --ben-light: #ffc79f;
+  --you-mark: #a5ecd0;
+  --ben-mark: #ffc4b0;
+  --shadow: #0f3b34;
+  --shadow-strength: 0.3;
+}
+
+[data-theme='dark'] {
+  --ground: #0b4446;
+  --type: #e6fbf2;
+  --type-soft: #b5d9cb;
+  --raised: #1d6159;
+  --raised-type: #e6fbf2;
+  --grip: #0b3a3a;
+  --edge: rgb(230 251 242 / 0.18);
+  --lift: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.28);
+
+  --paper: #efece4;
+  --you: #0a4a4e;
+  --you-light: #11756c;
+  --ben: #4d2352;
+  --ben-light: #8c3a5d;
+  --shadow: #041a16;
+  --shadow-strength: 0.5;
+}

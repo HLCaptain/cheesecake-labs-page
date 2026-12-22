@@ -27,9 +27,9 @@ interface SectionCopy {
   lead: string
 }
 
-/** Everything that differs between the two brand pages. */
+/** The words and links of an app's current page. */
 export interface Brand {
-  id: 'mindshift' | 'cheesecake'
+  id: 'mindshift'
   /** The second part is drawn in the accent colour. */
   name: [string, string]
   emoji: string

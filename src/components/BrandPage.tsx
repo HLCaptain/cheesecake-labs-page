@@ -5,13 +5,12 @@ import Footer from './Footer'
 import Hero from './Hero'
 import NavBar from './NavBar'
 import Steps from './Steps'
-import type { ThemeProps } from './ThemeToggle'
 import Why from './Why'
 
-export default function BrandPage({ brand, ...themeProps }: { brand: Brand } & ThemeProps) {
+export default function BrandPage({ brand }: { brand: Brand }) {
   return (
     <div data-brand={brand.id}>
-      <NavBar brand={brand} {...themeProps} />
+      <NavBar brand={brand} />
       <main>
         <Hero {...brand.hero} />
         <Features {...brand.features} />

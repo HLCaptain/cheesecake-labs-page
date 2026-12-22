@@ -13,7 +13,7 @@ const entry = (path) => origin + (process.env.CF_PAGES === '1' ? path : '/#' + p
 const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } }
 const brands = [
   { name: 'mindshift', path: '/mindshift', contact: '#ms-contact', field: '#ms-' },
-  { name: 'cheesecake', path: '/cheesecake', contact: '#contact', field: '#' },
+
 ]
 const legal = [
   { name: 'privacy', path: '/mindshift/privacy' },
@@ -49,26 +49,26 @@ const freeze = (theme) => {
       super((...args) => { if (!frozen) callback(...args) })
     }
   }
-  try { window.localStorage.setItem('theme', theme) } catch { /* default theme */ }
+  try { window.localStorage.setItem('color-scheme', theme) } catch { /* default theme */ }
 }
 
 async function open(browser, theme, size, path) {
   const context = await browser.newContext({ viewport: sizes[size], deviceScaleFactor: 1 })
   const page = await context.newPage()
-  // Fonts load; the contact form endpoint and analytics do not.
+  // The contact form endpoint and analytics do not.
   await page.route('**/*', (route) => {
     const host = new URL(route.request().url()).host
-    return host === `127.0.0.1:${port}` || host.startsWith('fonts.g') ? route.continue() : route.abort()
+    return host === `127.0.0.1:${port}` ? route.continue() : route.abort()
   })
   await page.addInitScript(freeze, theme)
   await page.goto(entry(path))
   await page.locator('h1').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
-  // Second load has Inter cached, so the hero is measured with its final font.
+  // Second load has the font cached, so the hero is measured with its final font.
   await page.reload()
   await page.locator('h1').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
-  if (!(await page.evaluate(() => document.fonts.check('16px Inter')))) console.warn(`Inter not loaded: ${path}`)
+  if (!(await page.evaluate(() => document.fonts.check('16px "Instrument Sans Variable"')))) console.warn(`font not loaded: ${path}`)
   // Scroll through once so every reveal-on-scroll section has fired.
   const height = await page.evaluate(() => document.documentElement.scrollHeight)
   for (let y = 0; y < height; y += sizes[size].height / 2) {
