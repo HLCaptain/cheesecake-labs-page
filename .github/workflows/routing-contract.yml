@@ -1,4 +1,4 @@
-name: Routing and metadata contract
+name: Routing, accessibility and content contract
 
 on:
   pull_request:
@@ -33,12 +33,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run build
-      # Keep pinned test tooling separate from the application dependency-upgrade PR.
-      - name: Install browser test tooling
-        run: |
-          npm install --prefix "$RUNNER_TEMP/routing-browser" --no-audit --no-fund --package-lock=false @playwright/test@1.61.1
-          "$RUNNER_TEMP/routing-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Test routes using the existing Playwright configuration
-        env:
-          NODE_PATH: ${{ runner.temp }}/routing-browser/node_modules
-        run: '"$RUNNER_TEMP/routing-browser/node_modules/.bin/playwright" test tests/e2e/routing.spec.cjs --workers=2'
+      - run: npx playwright install --with-deps chromium
+      - name: Routing contract, accessibility and content tests
+        run: npx playwright test --workers=2

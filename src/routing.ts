@@ -1,11 +1,7 @@
+import { routes } from './site'
+
 const legacyOrigin = 'https://legacy-route.invalid'
-const knownRoutes = new Set([
-  '/',
-  '/mindshift',
-  '/mindshift/privacy',
-  '/mindshift/terms',
-  '/cheesecake',
-])
+const knownRoutes = new Set(['/', ...routes.map((route) => route.path)])
 
 /** Convert only known legacy routes; anchors and external targets are not redirects. */
 export function resolveLegacyHashRoute(hash: string, search = ''): string | null {
