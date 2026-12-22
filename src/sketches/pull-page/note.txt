@@ -1,0 +1,2 @@
+Pull the folded receipt open by its grip and it unfolds into the app's page. Let go early, or press Back, and it folds up again.
+stays: How an object unfolds into its app page, and folds back.

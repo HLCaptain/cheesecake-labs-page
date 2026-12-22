@@ -1,0 +1,107 @@
+/* Three colours per app, given once for the light page. The night page is worked out from the same three. */
+.remembers {
+  --mindshift-1: #b4ecc8; --mindshift-2: #f1ecff; --mindshift-3: #a8dcf0;
+  --lexidash-1: #86e8ab; --lexidash-2: #fff3b0; --lexidash-3: #a9bdff;
+  --buszozas-1: #dcf58e; --buszozas-2: #ffc9b8; --buszozas-3: #a9e6dc;
+  --spliteasy-1: #8fe6ca; --spliteasy-2: #ffe0c4; --spliteasy-3: #ffb9a3;
+  --sheet: #fdfefb;
+  --sheet-ink: #10261f;
+}
+
+[data-theme='dark'] .remembers {
+  --mindshift-1: oklch(0.36 0.075 165); --mindshift-2: oklch(0.42 0.12 292); --mindshift-3: oklch(0.38 0.08 215);
+  --lexidash-1: oklch(0.42 0.1 158); --lexidash-2: oklch(0.34 0.1 265); --lexidash-3: oklch(0.43 0.11 318);
+  --buszozas-1: oklch(0.45 0.1 135); --buszozas-2: oklch(0.33 0.07 200); --buszozas-3: oklch(0.42 0.12 12);
+  --spliteasy-1: oklch(0.4 0.075 178); --spliteasy-2: oklch(0.42 0.1 350); --spliteasy-3: oklch(0.38 0.1 250);
+  --sheet: #f1f5ee;
+}
+
+.air {
+  position: relative;
+  isolation: isolate;
+  height: max(100svh, 35rem);
+  margin-top: -3.5rem;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.air:active { cursor: grabbing; }
+
+.sky { position: absolute; inset: 0; z-index: -2; background: linear-gradient(160deg, var(--spliteasy-1), var(--spliteasy-3) 50%, var(--spliteasy-2) 80%, var(--ground)); }
+.sky canvas, .ink { display: block; width: 100%; height: 100%; }
+.ink { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* The words stay in the page for readers and search; the letters one sees are drawn, because each changes weight by itself. */
+.air h1 { position: absolute; top: 4rem; left: var(--gutter); right: var(--gutter); font: 700 15.2cqw/0.98 var(--font-text); letter-spacing: -0.05em; outline: none; }
+.air[data-ready] h1 { color: #0000; pointer-events: none; font-size: 1.5rem; }
+
+.air ul { position: absolute; top: 0; left: 0; }
+.air:not([data-ready]) :is(ul, .lines p):not([data-line='spliteasy']) { visibility: hidden; }
+.air li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  padding-inline: 0.9em;
+  border-radius: 0.7em;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  font-weight: 500;
+  line-height: 1.05;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  box-shadow: 0 0.1em 0.2em rgb(10 50 45 / 0.12), 0 0.7em 1.6em rgb(10 50 45 / 0.16);
+}
+.air li b { font-weight: 600; }
+
+[data-pieces='mindshift'] li { border-radius: 1.5em; }
+[data-pieces='mindshift'] :is(.open, .ticked) b { font-size: 0.94em; }
+[data-pieces='mindshift'] .shut { flex-direction: column; justify-content: center; gap: 0.15em; background: #1d5a43; color: #e2fbe9; border-radius: 1.9em; }
+[data-pieces='mindshift'] .shut b { font-size: 1.9em; letter-spacing: -0.03em; }
+[data-pieces='mindshift'] .shut span { font-size: 1.25em; }
+[data-pieces='mindshift'] :is(.open, .ticked) { padding-inline: 0.8em; gap: 0.45em; }
+[data-pieces='mindshift'] :is(.open, .ticked) { justify-content: start; }
+[data-pieces='mindshift'] :is(.open, .ticked)::before { content: ''; order: -1; flex: none; width: 1.25em; height: 1.25em; border: 0.14em solid #1d5a43; border-radius: 50%; }
+[data-pieces='mindshift'] .ticked::before { background: #1d5a43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.5 3.5L15 7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100%; }
+
+[data-pieces='lexidash'] li { justify-content: center; padding: 0; border-radius: 0.5em; }
+[data-pieces='lexidash'] b { font-size: 2.6em; font-weight: 800; }
+[data-pieces='lexidash'] .right { background: #178a53; color: #fff; }
+[data-pieces='lexidash'] .near { background: #f5b13a; color: #1f1a08; }
+[data-pieces='lexidash'] .gone { background: #42508a; color: #dfe5ff; }
+
+[data-pieces='buszozas'] li { flex-direction: column; justify-content: center; gap: 0; padding: 0; border-radius: 0.6em; }
+[data-pieces='buszozas'] b { font-size: 2.9em; font-weight: 700; letter-spacing: -0.04em; }
+[data-pieces='buszozas'] span { font-size: 2em; line-height: 0.95; font-variant-emoji: text; }
+[data-pieces='buszozas'] .red { color: #c23327; }
+[data-pieces='buszozas'] .back { background: #cdf062; color: #21370c; }
+
+[data-pieces='spliteasy'] li { border-radius: 0.35em; }
+[data-pieces='spliteasy'] .you { background: #dff9ee; }
+[data-pieces='spliteasy'] .ben { background: #ffe3d8; }
+[data-pieces='spliteasy'] .sum { flex-direction: column; align-items: start; justify-content: center; gap: 0.2em; border-radius: 0.35em 0.35em 1.1em 1.1em; }
+[data-pieces='spliteasy'] .sum span { font-size: 1.65em; font-weight: 700; letter-spacing: -0.04em; }
+[data-pieces='spliteasy'] .sum.you { background: #7fe3c1; }
+[data-pieces='spliteasy'] .sum.ben { background: #ffb79f; }
+
+.lines { position: absolute; bottom: 3.25rem; left: var(--gutter); right: var(--gutter); height: 3rem; font-size: 1.0625rem; line-height: 1.2; }
+.lines p { position: absolute; inset: 0; display: flex; align-items: center; gap: 0.75rem; }
+.lines i { display: inline-block; font-style: normal; }
+.lines strong { display: block; font-size: 1.1875rem; font-weight: 700; }
+.lines .app-mark { width: 3rem; height: 3rem; font-size: 1.68rem; }
+
+.band { position: absolute; bottom: 0.375rem; left: var(--gutter); right: var(--gutter); width: calc(100% - 2 * var(--gutter)); height: 2.75rem; margin: 0; appearance: none; background: none; cursor: grab; touch-action: pan-y; outline: none; }
+.band::-webkit-slider-runnable-track { height: 0.25rem; border-radius: 1rem; background: color-mix(in srgb, var(--type) 22%, #0000); }
+.band::-moz-range-track { height: 0.25rem; border-radius: 1rem; background: color-mix(in srgb, var(--type) 22%, #0000); }
+.band::-webkit-slider-thumb { appearance: none; width: 25%; height: 0.75rem; margin-top: -0.25rem; border-radius: 1rem; background: var(--type); }
+.band::-moz-range-thumb { width: 25%; height: 0.75rem; border: 0; border-radius: 1rem; background: var(--type); }
+.air .band:focus-visible { outline: none; }
+.band:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--type); outline-offset: 3px; }
+.band:focus-visible::-moz-range-thumb { outline: 3px solid var(--type); outline-offset: 3px; }

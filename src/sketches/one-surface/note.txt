@@ -1,0 +1,2 @@
+Pull an app towards you and the whole page comes with it: landing, all apps and one app are places on one plane.
+folds: Only its promise stays: Back puts everything exactly where it was.

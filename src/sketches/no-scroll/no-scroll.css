@@ -1,0 +1,69 @@
+.ns {
+  --ns-ground: #eefaf4; --ns-type: #0c2a22;
+  --ns-home: linear-gradient(105deg, #8ff0d0, #b9ecff 45%, #d9d0ff);
+  --ns-split: linear-gradient(100deg, #ffc27a, #ff9c86 55%, #ff9fc0);
+  --ns-mind: linear-gradient(100deg, #56cdbb, #7fd3ee 60%, #9fb4ff);
+  --ns-lexi: linear-gradient(100deg, #fff08f, #cdee8d 60%, #8fe3a4);
+  --ns-busz: linear-gradient(100deg, #e3b4ff, #ffb3dc 55%, #ffc9a8);
+  --ns-next: linear-gradient(100deg, #f6fffb, #e4f4ff);
+  --ns-dim: #0f3b4a; --ns-dim-strength: 0.34;
+  --ns-piece: #fffdf8; --ns-piece-type: #16211d;
+  position: fixed; inset: 0;
+  overflow: clip;
+  touch-action: none; overscroll-behavior: none;
+  user-select: none; -webkit-user-select: none;
+  background: var(--ns-ground); color: var(--ns-type);
+  font-family: var(--font-text);
+}
+[data-theme='dark'] .ns :is(.ns-spliteasy, .ns-lexidash) { --ns-dim: #041d28; }
+[data-theme='dark'] .ns {
+  --ns-ground: #0a2f33; --ns-type: #f0fdf6;
+  --ns-home: linear-gradient(105deg, #0b5f58, #1b5a86 50%, #46419a);
+  --ns-split: linear-gradient(100deg, #8a4a1c, #9c3b45 55%, #87305f);
+  --ns-mind: linear-gradient(100deg, #0a5a5a, #17638a 60%, #35489b);
+  --ns-lexi: linear-gradient(100deg, #6c5c12, #45681f 60%, #1c6a43);
+  --ns-busz: linear-gradient(100deg, #5f3492, #8a2f74 55%, #96424a);
+  --ns-next: linear-gradient(100deg, #17504f, #1d4a68);
+  --ns-dim: #041d28; --ns-dim-strength: 0.5;
+}
+.ns a, .ns button { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.ns-header { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 56px; padding-inline: 20px 9px; }
+.ns-studio { white-space: nowrap; font-weight: 600; font-size: min(1.0625rem, 6.4vw); letter-spacing: -0.02em; line-height: 44px; }
+.ns-sheet { position: absolute; inset: 56px 10px 10px; outline: none; opacity: 0; }
+.ns[data-ready] .ns-sheet { opacity: 1; }
+.ns-pleat { cursor: pointer; }
+.ns-surface { position: absolute; top: 0; left: 0; width: 100%; height: 100px; transform-origin: 0 0; will-change: transform; background: var(--paper-of); }
+.ns-shade { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--ns-dim) calc(var(--ns-dim-strength) * 100%), #0000), color-mix(in srgb, var(--ns-dim) calc(var(--ns-dim-strength) * 45%), #0000)); }
+.ns-statement { --paper-of: var(--ns-home); }
+.ns-spliteasy { --paper-of: var(--ns-split); --ns-dim: #b02a52; }
+.ns-mindshift { --paper-of: var(--ns-mind); }
+.ns-lexidash { --paper-of: var(--ns-lexi); --ns-dim: #2f8a4a; }
+.ns-buszozas { --paper-of: var(--ns-busz); }
+.ns-next, .ns-end { --paper-of: var(--ns-next); cursor: default; }
+.ns-sheet [data-line] { position: absolute; top: 0; left: 0; width: max-content; transform-origin: 0 0; will-change: transform; white-space: nowrap; font: 700 120px/1 var(--font-text); letter-spacing: -0.05em; }
+.ns-job { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: min(clamp(1.125rem, 1.9vw, 1.75rem), 6.4vw); line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; will-change: transform; pointer-events: none; }
+.ns-detail { position: absolute; top: 0; left: 0; width: calc(100% - 32px); transform-origin: 0 0; will-change: transform; display: flex; flex-direction: column; gap: 1rem; }
+.ns-detail > :first-child { flex: 1; min-height: 0; margin: 0; }
+.ns-detail > a { align-self: start; padding: min(0.7rem, 12px) 1.5rem; border-radius: 999px; background: var(--ns-type); color: var(--ns-ground); font-weight: 700; line-height: 1.375rem; }
+.ns-foot { position: absolute; top: 0; left: 16px; right: 16px; display: flex; gap: min(0.25rem, 1vw); margin-inline: -0.5rem; will-change: transform; }
+.ns-foot a { padding: 0.6rem 0.5rem; font-weight: 600; font-size: min(1rem, 5.4vw); line-height: 1.5rem; }
+.ns :focus-visible { outline: 3px solid var(--ns-type); outline-offset: 3px; }
+
+/* Each app does its job as its pleat opens; --done runs from 0 to 1 under the thumb. */
+.ns-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); align-content: center; }
+.ns-split > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.5rem; padding: 0.875rem 1.125rem; background: var(--ns-piece); color: var(--ns-piece-type); font-size: min(1.125rem, 6.4vw); font-weight: 600; }
+.ns-split dd { font-size: min(1.875rem, 9vw); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.ns-split > div:first-child { border-radius: 1.25rem 0 0 1.25rem; transform: translateX(calc(var(--done) * -5px)); }
+.ns-split > div:last-child { border-radius: 0 1.25rem 1.25rem 0; transform: translateX(calc(var(--done) * 5px)); }
+.ns-noise { display: grid; align-content: center; gap: 0.5rem; }
+.ns-noise i { height: 0.75rem; border-radius: 1rem; background: var(--ns-type); opacity: calc(1 - var(--done)); transform: translateX(calc((1 - var(--done)) * var(--off, 30px))) scaleX(calc(1 - var(--done) * 0.6)) rotate(calc((1 - var(--done)) * var(--turn, 5deg))); }
+.ns-noise i:nth-child(2n) { --off: -26px; --turn: -7deg; }
+.ns-noise i:nth-child(3n) { --off: 12px; --turn: 9deg; }
+.ns-noise i:nth-child(4) { opacity: 1; transform: rotate(calc((1 - var(--done)) * -8deg)); }
+.ns-word { display: grid; justify-content: start; grid-template-columns: repeat(5, minmax(0, 6rem)); align-items: center; gap: 0.5rem; }
+.ns-word i { display: grid; place-items: center; aspect-ratio: 1; max-height: 100%; border-radius: 26%; background: #1f8a5b; color: #fff; font: 700 min(2.25rem, 9vw)/1 var(--font-text); }
+.ns-word i:last-child { transform: translate(calc((1 - var(--done)) * 46px), calc((1 - var(--done)) * -74px)) rotate(calc((1 - var(--done)) * 38deg)); }
+.ns-cards { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 1rem; perspective: 900px; }
+.ns-cards i { position: relative; display: grid; place-items: center; height: min(100%, 11rem); min-height: 4.5rem; aspect-ratio: 5 / 7; border-radius: 1rem; background: repeating-linear-gradient(45deg, #7a2a86 0 7px, #9a47a4 7px 14px); border: 7px solid var(--ns-piece); }
+.ns-cards i:last-child { background: var(--ns-piece); transform: rotateY(calc((1 - var(--done)) * 85deg)); }
+.ns-cards b { width: 62px; height: 62px; background: #a5202f; clip-path: path('M31 56C10 40 3 30 3 19 3 10 10 4 18 4c6 0 11 4 13 9 2-5 7-9 13-9 8 0 15 6 15 15 0 11-7 21-28 37Z'); }

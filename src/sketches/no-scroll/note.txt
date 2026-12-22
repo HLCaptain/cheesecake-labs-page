@@ -1,0 +1,2 @@
+Drag up anywhere: the page is one folded sheet, exactly as tall as the screen, that opens the statement, then an app, then every week.
+folds: Becomes the All apps page, on a page that scrolls normally.

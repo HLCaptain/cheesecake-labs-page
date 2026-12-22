@@ -1,0 +1,2 @@
+Press an app: its colours burst out under your thumb and push the page, header and buttons aside.
+folds: The same change of app, for when you tap instead of drag.

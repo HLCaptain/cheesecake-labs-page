@@ -22,8 +22,9 @@ export function sketches(chosen = process.env.SKETCHES): Plugin {
             .map((entry) => entry.name)
       const items = names.map((name) => {
         const note = join(root, name, 'note.txt')
-        const text = existsSync(note) ? readFileSync(note, 'utf8').trim() : ''
-        return `{ name: ${JSON.stringify(name)}, note: ${JSON.stringify(text)}, load: () => import(${JSON.stringify(join(root, name, 'index.tsx'))}) }`
+        // First line: what it does. Second line: "stays: …", "folds: …" or "stops: …", what becomes of it.
+        const [text = '', then = ''] = existsSync(note) ? readFileSync(note, 'utf8').trim().split('\n') : []
+        return `{ name: ${JSON.stringify(name)}, note: ${JSON.stringify(text)}, then: ${JSON.stringify(then)}, load: () => import(${JSON.stringify(join(root, name, 'index.tsx'))}) }`
       })
       return `export default [${items.join(',\n')}]`
     },

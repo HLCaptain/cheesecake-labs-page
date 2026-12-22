@@ -1,0 +1,131 @@
+/* LexiDash's act. Lime is yours, violet is the rival's; the page itself changes sides. */
+.lexi {
+  --you: #c4ee4a;
+  --you-light: #f0f98a;
+  --ben: #9d7bff;
+  --ben-light: #d6c6ff;
+  --shadow: #2c4a10;
+  --shadow-strength: 0.42;
+  --type: #17280a;
+
+  --open: #fffdf0;
+  --open-ink: #17280a;
+  --correct: #0c8f4d;
+  --correct-ink: #f3ffe0;
+  --present: #ffb01f;
+  --present-ink: #2b1a00;
+  --absent: #5a5680;
+  --absent-ink: #a5a0cc;
+  --lane: #17280a;
+  --finish: #fffdf0;
+  --mine: #12a35a;
+  --mine-tag: #07592f;
+  --theirs: #7a45ff;
+  --theirs-tag: #4413c4;
+
+  position: relative;
+  isolation: isolate;
+  height: max(100svh, 34rem);
+  overflow: clip;
+  background: var(--you);
+  color: var(--type);
+  font: 1rem/1.3 var(--font-text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-theme='dark'] .lexi {
+  --you: #14502c;
+  --you-light: #3c7a1e;
+  --ben: #38208a;
+  --ben-light: #6a48cf;
+  --shadow: #04200f;
+  --shadow-strength: 0.62;
+  --type: #f0fbd2;
+  --open: #f3f1dc;
+  --absent: #4b4680;
+  --absent-ink: #928cc4;
+  --lane: #03180b;
+  --finish: #f0fbd2;
+  --correct: #1fb565;
+  --correct-ink: #04220f;
+  --mine: #35c474;
+  --mine-tag: #0b7a40;
+  --theirs: #8a5cff;
+  --theirs-tag: #5a22e0;
+}
+
+.lexi-stage { position: absolute; inset: 0; z-index: -1; }
+.lexi-stage canvas { display: block; width: 100%; height: 100%; }
+
+.lexi-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #fff;
+  font: 800 0.8125rem/1 var(--font-text);
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.2s;
+}
+.lexi[data-phase='ready'] .lexi-tag { opacity: 0; }
+
+.lexi-tray button {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 1rem;
+  outline-offset: 2px;
+}
+.lexi-tray button:active { cursor: grabbing; }
+.lexi-tray button[aria-disabled='true'] { cursor: default; pointer-events: none; }
+.lexi :is(button):focus-visible { outline: 3px solid var(--type); }
+
+.lexi-end {
+  position: absolute;
+  inset: var(--from) calc(var(--edge) + 0.5rem) auto;
+  height: calc(var(--to) - var(--from) + 1rem);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.125rem;
+  text-align: center;
+}
+.lexi-end h2 { font: 800 clamp(2.25rem, 11vw, 4.5rem)/0.92 var(--font-display); font-stretch: 70%; letter-spacing: -0.02em; text-wrap: balance; }
+.lexi-end button {
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: var(--type);
+  color: var(--open);
+  font: 700 1.125rem/1 var(--font-text);
+}
+[data-theme='dark'] .lexi-end button { color: #14502c; }
+.lexi-end button:active { scale: 0.96; }
+@media (prefers-reduced-motion: no-preference) {
+  .lexi-end > * { animation: lexi-in 0.36s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .lexi-end button { animation-delay: 0.08s; }
+}
+@keyframes lexi-in { from { opacity: 0; transform: translateY(1.5rem) scale(0.9); } }
+
+.lexi-line {
+  position: absolute;
+  inset: auto calc(var(--edge) + 0.5rem) max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.lexi-line h1 { font-size: 1.0625rem; line-height: 1.2; }
+.lexi-line strong { display: block; font: 800 1.1875rem/1.15 var(--font-display); }
+.lexi-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 27%;
+  background: linear-gradient(150deg, #f7fbf9, #a5ecd0);
+  color: #16211d;
+  font: 800 1.68rem/1 var(--font-display);
+}

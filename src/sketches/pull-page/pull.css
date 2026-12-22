@@ -1,0 +1,125 @@
+.pp {
+  --sheet: #fdfcf8;
+  --sheet-ink: #14251f;
+  --sheet-soft: #44564f;
+  --lit-1: #c5f5e2;
+  --lit-2: #c9e8ff;
+  --lit-3: #ffe3c2;
+  --lit-4: #ffd3cb;
+  --fold: #2f8f83;
+  --you-share: #a5ecd0;
+  --ben-share: #ffc4b0;
+  overflow-x: clip;
+}
+
+[data-theme='dark'] .pp {
+  --sheet: #1d7169;
+  --sheet-ink: #eafcf4;
+  --sheet-soft: #c3e3d7;
+  --lit-1: #0f6a60;
+  --lit-2: #1d5688;
+  --lit-3: #7c4560;
+  --lit-4: #63336b;
+  --fold: #03201f;
+  --you-share: #0f8a74;
+  --ben-share: #a0505a;
+}
+
+.pp-header { justify-content: flex-start; }
+.pp-header .studio-tools { margin-left: auto; }
+.pp-back { position: absolute; left: calc(var(--gutter) - 0.75rem); transition: opacity 0.25s, scale 0.25s; }
+.studio.pp .pp-back:focus-visible { outline-offset: -4px; }
+.pp-back:disabled { opacity: 0; scale: 0.6; }
+.pp .pp-header .studio-name { transition: translate 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.pp[data-open='true'] .studio-name { translate: 2.25rem 0; }
+
+.pp-stage { position: relative; isolation: isolate; height: max(100svh, 36rem); margin-top: -3.5rem; padding-top: 3.5rem; overflow: clip; }
+
+.pp-sheet, .pp-shadow { position: absolute; top: 0; left: 0; width: var(--w); height: var(--whole); transform-origin: 0 0; }
+.pp-sheet { z-index: 1; color: var(--sheet-ink); }
+.pp .statement { z-index: 0; }
+.pp-shadow { z-index: 0; border-radius: 6px; box-shadow: 0 2px 5px rgb(15 59 52 / 0.16), 0 26px 50px rgb(15 59 52 / 0.3); }
+
+/* One light lies over the whole sheet; each piece shows its own part of it. */
+.pp-paper { position: relative; background: var(--sheet); }
+.pp-lit {
+  will-change: opacity;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(75% 48% at 0% 8%, var(--lit-1), #0000),
+    radial-gradient(80% 50% at 100% 0%, var(--lit-2), #0000),
+    radial-gradient(80% 46% at 100% 52%, var(--lit-3), #0000),
+    radial-gradient(80% 40% at 0% 62%, var(--lit-4), #0000);
+  background-size: var(--w) var(--whole);
+  background-position: 0 calc(-1 * var(--from, 0px));
+}
+
+.pp-top { position: absolute; inset: 0 0 auto; height: calc(var(--first) + 1px); }
+.pp-slice { position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; transform-origin: 0 0; backface-visibility: hidden; }
+.pp-slice > .pp-paper { height: 100%; }
+.pp-slice[data-i='0'], .pp-slice[data-i='1'] { height: calc(var(--pair1) / 2 + 0.5px); }
+.pp-slice[data-i='2'], .pp-slice[data-i='3'] { height: calc(var(--pair2) / 2 + 0.5px); }
+.pp-slice[data-i='0'] { --from: var(--first); }
+.pp-slice[data-i='1'] { --from: calc(var(--first) + var(--pair1) / 2); }
+.pp-slice[data-i='2'] { --from: var(--second); }
+.pp-slice[data-i='3'] { --from: calc(var(--second) + var(--pair2) / 2); }
+.pp-slice[data-i='3'] .pp-middle { top: calc(var(--pair2) / -2); }
+.pp-shade { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--fold) 35%, #0000), var(--fold)); }
+.pp-slice:is([data-i='1'], [data-i='3']) .pp-shade { rotate: 180deg; }
+.pp-slice .pp-middle { will-change: opacity; }
+.pp-live { --from: var(--first); position: absolute; top: var(--first); left: 0; width: 100%; padding-top: var(--pair1); }
+
+.pp-middle { position: relative; padding: 0.25rem var(--g) calc(1.25rem + var(--air)); }
+.pp-middle p { max-width: 30rem; font-size: 1.0625rem; line-height: 1.42; }
+.pp-middle .open-app { display: inline-block; margin-top: 0.875rem; background: var(--sheet-ink); color: var(--sheet); }
+
+.pp-receipt {
+  --from: var(--third);
+  --col: 4.75rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0.75rem var(--g) 2.25rem;
+  font-size: 1rem;
+  line-height: var(--row);
+  font-variant-numeric: tabular-nums;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / 14px 7px repeat-x;
+}
+.pp-receipt table { position: relative; width: 100%; border-collapse: collapse; }
+.pp-receipt :is(th, td) { padding: 0; font-weight: 400; text-align: left; }
+.pp-receipt td { text-align: right; will-change: opacity; padding-right: 0.5rem; }
+.pp-total :is(th, td) { height: 3.25rem; vertical-align: bottom; font-size: 1.1875rem; font-weight: 700; line-height: 1.75rem; }
+
+.pp-half { position: absolute; top: 0.75rem; width: var(--col); padding-right: 0.5rem; text-align: right; will-change: opacity, transform; }
+.pp-half.pp-ben { right: var(--g); }
+.pp-half.pp-you { right: calc(var(--g) + var(--col) + 0.5rem); }
+.pp-sum { height: 3.25rem; padding-top: 0.25rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.375rem; letter-spacing: -0.03em; }
+.pp-sum span { display: block; font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; letter-spacing: 0; }
+
+.pp-share { position: absolute; top: 0.375rem; bottom: 1.75rem; width: calc(var(--col) + 0.25rem); border-radius: 0.875rem; transform-origin: 50% 100%; will-change: opacity, transform; }
+.pp-share.pp-ben { right: calc(var(--g) - 0.125rem); background: var(--ben-share); }
+.pp-share.pp-you { right: calc(var(--g) + var(--col) + 0.375rem); background: var(--you-share); }
+
+.pp-link { position: absolute; inset: 0; z-index: 2; user-select: none; -webkit-user-select: none; }
+.pp[data-open='true'] .pp-link { pointer-events: none; }
+.pp-head { position: static; }
+.studio.pp .pp-link:active { scale: none; }
+.studio.pp .pp-link:focus-visible { outline: none; }
+.pp-link:focus-visible .pp-name { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.12em; }
+.pp-mark, .pp-name, .pp-job { position: absolute; top: 0; left: 0; transform-origin: 0 0; white-space: nowrap; }
+.pp-name { font: 700 100px/1 var(--font-text); letter-spacing: -0.05em; }
+.pp-job { font: 500 1.5rem/1.2 var(--font-text); letter-spacing: -0.02em; }
+
+.pp-grip svg { transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.pp-grip { top: -2.25rem; left: -2.25rem; }
+
+.pp-after { position: relative; z-index: 1; margin-top: calc(-1 * var(--under)); padding: 0.5rem var(--gutter) 0; }
+.pp-after[hidden] { display: none; }
+.pp-after ul { display: flex; gap: 1.75rem; justify-content: center; }
+.pp-after a { display: block; padding: 0.75rem 0; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp *, .pp .studio-name { transition: none; }
+}

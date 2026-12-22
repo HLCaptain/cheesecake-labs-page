@@ -1,0 +1,21 @@
+.band-grip {
+  position: absolute;
+  top: -1.75rem;
+  right: calc(var(--gutter) - 0.25rem);
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  color: var(--grip-type);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.band-grip::before { content: ''; position: absolute; inset: 0.375rem; z-index: -1; border-radius: 50%; background: var(--grip); box-shadow: var(--lift); transition: scale 0.18s ease-out; }
+.band-grip { z-index: 2; isolation: isolate; }
+.band-grip[data-held]::before { scale: 1.12; }
+.band-page .band-grip:active { scale: none; }
+@media (prefers-reduced-motion: no-preference) { .band-grip svg { transition: rotate 0.3s ease-out; } }
+.band-grip svg[data-back='true'] { rotate: 180deg; }

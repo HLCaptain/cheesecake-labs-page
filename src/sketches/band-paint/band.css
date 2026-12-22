@@ -1,0 +1,74 @@
+/* The band of weeks, shared by band-paint and band-speed. Every colour of the sketch is here. */
+.band-page {
+  --band-ink: #0c2a22; --band-paper: #fdfcf8; --band-yes: #1fa67a; --band-near: #ffc24b; --band-off: #a9b9b4; --band-you: #a5ecd0; --band-ben: #ff7d5e; --band-hush: #c3ecdb;
+
+  --paint-phone-a: #5fdcb6; --paint-phone-b: #c9f7df; --paint-phone-c: #8ed4ff;
+  --paint-letters-a: #ffd25e; --paint-letters-b: #fff0b0; --paint-letters-c: #c3ec7c;
+  --paint-cards-a: #ff9c84; --paint-cards-b: #ffd0c0; --paint-cards-c: #ffb3dc;
+  --paint-receipt-a: #7cc8ff; --paint-receipt-b: #cdeaff; --paint-receipt-c: #a6f0d8;
+  --paint-now-a: #c79bff; --paint-now-b: #ff9fc4; --paint-now-c: #ffc387;
+  --paint-plain-0-a: #bfe6d8; --paint-plain-0-b: #dff3ea; --paint-plain-0-c: #c6e2f0;
+  --paint-plain-1-a: #f2e3bd; --paint-plain-1-b: #fbf4df; --paint-plain-1-c: #dfeac8;
+  --paint-plain-2-a: #f3d3ca; --paint-plain-2-b: #fae9e3; --paint-plain-2-c: #f0d4e4;
+  --paint-plain-3-a: #c8dff0; --paint-plain-3-b: #e4f0f8; --paint-plain-3-c: #cfeee2;
+  --paint-plain-4-a: #dccff0; --paint-plain-4-b: #efe7f8; --paint-plain-4-c: #f4d9e2;
+
+  display: flex;
+  flex-direction: column;
+  height: max(100svh, 34rem);
+  overflow: clip;
+}
+
+[data-theme='dark'] .band-page {
+  --band-ink: #06222a; --band-paper: #eef3ea; --band-yes: #1c9470; --band-near: #f0b13c; --band-off: #7f9a97; --band-you: #8fd9bd; --band-ben: #ee7358; --band-hush: #17554f;
+
+  --paint-phone-a: #0a7564; --paint-phone-b: #138c72; --paint-phone-c: #1c6ba0;
+  --paint-letters-a: #8a5a0c; --paint-letters-b: #9c6814; --paint-letters-c: #2f7540;
+  --paint-cards-a: #a03a3c; --paint-cards-b: #ad4b3f; --paint-cards-c: #91357a;
+  --paint-receipt-a: #1f58a4; --paint-receipt-b: #2b6eb0; --paint-receipt-c: #0c747a;
+  --paint-now-a: #663cba; --paint-now-b: #a8387c; --paint-now-c: #ad5324;
+  --paint-plain-0-a: #16504c; --paint-plain-0-b: #1d5d55; --paint-plain-0-c: #1b4e63;
+  --paint-plain-1-a: #4c4a24; --paint-plain-1-b: #59562c; --paint-plain-1-c: #3b5230;
+  --paint-plain-2-a: #573638; --paint-plain-2-b: #63423f; --paint-plain-2-c: #53344f;
+  --paint-plain-3-a: #21456a; --paint-plain-3-b: #2a5377; --paint-plain-3-c: #1a5358;
+  --paint-plain-4-a: #413465; --paint-plain-4-b: #4c3f72; --paint-plain-4-c: #59345a;
+}
+
+.band-page h1 {
+  flex: none;
+  padding: 0.25rem var(--gutter) 1.125rem;
+  font-size: min((100cqw - 2 * var(--gutter)) / 5.62, 13svh);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  outline: none;
+}
+.band-page h1 span { display: block; white-space: nowrap; }
+
+.band-room { position: relative; flex: 1; min-height: 0; }
+.band-room > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.band-hand {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+.band-hand[data-held] { cursor: grabbing; }
+.band-hand:focus-visible { outline: 3px solid var(--type); outline-offset: -6px; border-radius: 1.5rem; }
+
+.band-words { position: absolute; inset: 0; overflow: clip; pointer-events: none; list-style: none; }
+.band-words li, .band-spine, .band-flag { position: absolute; top: 0; left: 0; will-change: transform, opacity; }
+.band-words li { width: min(20rem, 77cqw - 1.75rem); font-size: 1.0625rem; font-weight: 500; line-height: 1.25; }
+.band-words strong { display: block; margin-bottom: 0.125rem; font-size: 2.125rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; }
+
+/* Names along the stripes, as on the backs of books. Never scaled, so they never blur. */
+.band-spine { transform-origin: 0 0; font-size: var(--spine, 1.875rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.band-flag { padding: 0.5rem 0.875rem; border-radius: 999px; background: var(--type); color: var(--ground); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+
+.band-test { position: absolute; bottom: 0.25rem; left: var(--gutter); font-size: 0.8125rem; font-weight: 500; color: var(--type-soft); }
