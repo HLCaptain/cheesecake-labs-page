@@ -8,16 +8,9 @@
 @import './styles/ruler.css';
 @import './styles/lists.css';
 @import './styles/pages.css';
+@import './styles/documents.css';
+@import './styles/contact.css';
 @import './styles/travel.css';
-
-/* The names the legal texts use (src/content/legal/). */
-@theme inline {
-  --font-sans: var(--font-text);
-  --color-ink: var(--ink);
-  --color-muted: var(--mute);
-  --color-accent-text: var(--acc);
-  --color-accent-text-hover: var(--ink);
-}
 
 @layer base {
   html {

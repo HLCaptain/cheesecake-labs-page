@@ -4,6 +4,7 @@ const { test, expect, entry, historyMode } = require('./helpers.cjs')
 const dist = process.env.TEST_DIST ?? 'dist'
 const origin = 'https://cheesecakelabs.dev'
 const landing = 'A new app every week.'
+const formId = process.env.VITE_FORMSPREE_MINDSHIFT_ID || undefined
 const routes = [
   { path: '/apps', title: 'All apps · CheeseCake Labs', heading: 'All apps' },
   { path: '/mindshift', title: 'MindShift · CheeseCake Labs', heading: 'MindShift' },
@@ -71,11 +72,68 @@ for (const { path, sections, other } of [
     await expect(headings).toHaveCount(sections)
     await expect(headings.first()).toHaveText(/^1\. /)
     await expect(headings.last()).toHaveText(new RegExp(`^${sections}\\. `))
-    await expect(page.getByText(/^Last updated: /)).toBeVisible()
+    await expect(page.getByText('Last updated', { exact: true })).toBeVisible()
+    await expect(page.getByText(/^March \d{4}$/)).toBeVisible()
     await page.getByRole('main').getByRole('link', { name: other, exact: true }).last().click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(other)
   })
 }
+
+const write = async (page) => {
+  await page.getByLabel('Your name').fill('Ada')
+  await page.getByLabel('Your email').fill('ada@example.com')
+  await page.getByLabel('Message').fill('The receipt does not open.')
+}
+
+test('the contact form names what is missing, and takes it back once it is right', async ({ page }) => {
+  await page.goto(entry('/contact'))
+  await page.getByRole('button', { name: 'Send' }).click()
+  const email = page.getByLabel('Your email')
+  await expect(page.getByLabel('Your name')).toBeFocused()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  await expect(email).toHaveAccessibleDescription(/Write your email address, so the reply can reach you\./)
+  await write(page)
+  await email.fill('ada@example')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(email).toBeFocused()
+  await expect(page.getByText('Check the email address.')).toBeVisible()
+  await email.fill('ada@example.com')
+  await expect(page.getByText('Check the email address.')).toHaveCount(0)
+  await expect(email).toHaveAttribute('aria-invalid', 'false')
+})
+
+test('without a form ID the contact form says that nothing was sent, and keeps the text', async ({ page }) => {
+  test.skip(formId !== undefined, 'this build can send')
+  await page.goto(entry('/contact'))
+  await write(page)
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByRole('status')).toContainText('your message was not sent')
+  await expect(page.getByLabel('Message')).toHaveValue('The receipt does not open.')
+  await expect(page.getByRole('heading', { name: 'Sent' })).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('link', { name: 'GitHub' })).toBeVisible()
+})
+
+test('with a form ID the contact form sends, and keeps the text when that fails', async ({ page }) => {
+  test.skip(formId === undefined, 'needs a build with VITE_FORMSPREE_MINDSHIFT_ID, and the same value here')
+  const sent = []
+  let status = 500
+  await page.route(`https://formspree.io/f/${formId}`, (route) => {
+    sent.push(route.request().postDataJSON())
+    return route.fulfill({ status, json: {}, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await page.goto(entry('/contact'))
+  await write(page)
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByRole('status')).toContainText('It did not send.')
+  await expect(page.getByLabel('Message')).toHaveValue('The receipt does not open.')
+  status = 200
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('Thank you, Ada. The reply goes to ada@example.com.')).toBeVisible()
+  expect(sent).toEqual(Array(2).fill({ name: 'Ada', email: 'ada@example.com', message: 'The receipt does not open.' }))
+  await page.getByRole('button', { name: 'Write another' }).click()
+  await expect(page.getByLabel('Your name')).toBeFocused()
+  await expect(page.getByLabel('Message')).toHaveValue('')
+})
 
 test('every page leads to the documents, and MindShift to its own', async ({ page }) => {
   await page.goto(entry('/'))

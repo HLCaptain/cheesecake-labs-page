@@ -10,6 +10,8 @@
 .ix { --nf: clamp(34px, 4.4vw, 64px); }
 .al { --nf: clamp(24px, 2.6vw, 34px); }
 .phd + .al { margin-top: 36px; }
+/* The buttons that turn a list over. */
+.tools { margin-top: 32px; }
 
 /* A row takes a flat tint of its app's colour (--c), a little past its text; its icon stays as it is. */
 .row { position: relative; isolation: isolate; border-radius: 16px; }
@@ -45,6 +47,7 @@
 .docs .gh a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
 .docs .gh .lamp { width: 28px; height: 28px; }
 .docs .row .n { white-space: normal; }
+.docs .row .l { overflow-wrap: anywhere; }
 
 /* The face has no tabular figures: one width for every week, so the kinds start on one edge. */
 @media (max-width: 1023px) { .row .wn { min-width: 5.1em; } }

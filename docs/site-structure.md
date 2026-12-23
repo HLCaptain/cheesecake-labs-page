@@ -11,12 +11,14 @@ One shell for every page: `Header`, the stage, the page itself, `Footer` (`src/A
 | `src/apps/spliteasy/`, `src/stage/` | SplitEasy's receipt, torn by hand: the paper, the tear, the bill, and the canvas they are drawn on. |
 | `src/content/abilities.ts` | What each app does, in three steps. |
 | `src/apps/weeks.ts` | The weeks from those dates, counted in UTC. `useWeeks()` gives them for the visitor's own date. |
-| `src/content/documents.ts` | The documents and their addresses. |
+| `src/content/documents.ts` | The documents and their addresses, and the rule for a section's address (`sectionId`). |
+| `src/content/legal/` | The legal texts, as numbered sections. Their wording changes only with the owner's approval. |
+| `src/contact.ts` | The contact form's checks, and sending through Formspree. |
 | `src/palette.ts` | The colour tokens of the apps: lightness and chroma per theme, one hue per app. `dotOf(stop)` and `tintOf(stop)` give CSS values for both themes. |
 | `src/tokens.css` | Everything else that is a token: the studio's own tint, the text font, the gutter `--pad`, the header's height, the spring. |
 | `src/site.ts` | The routes: title, description, icon, and the `view` the stage shows. |
 | `src/dial/` | The stage's controller. `Dial.ts` holds the one number that says where the dial is and draws from it, `hand.ts` turns drags, wheel and keys into it, `layout.ts` fits and measures, `fields.ts` paints the two fields of colour. |
-| `src/motion/` | `Spring` and `paintSoon` (one frame loop for the site), presses, fades, reduced motion. |
+| `src/motion/` | `Spring` and `paintSoon` (one frame loop for the site), presses, fades, reduced motion, and the line in a document's contents list (`reading.ts`). |
 | `src/travel/` | Changes of page. |
 | `src/styles/` | One file per area. Class names are shared; colours come from tokens only. |
 
@@ -30,7 +32,9 @@ A *stop* is a place on the dial: an app's index in `apps`, or `apps.length` for 
 
 Adding an app is one entry in `apps.ts`, its steps in `abilities.ts`, its panel in `panels.tsx`, and one picture, `public/icons/<id>.svg` (a square tile without rounded corners; the page rounds it, and the browser tab uses the same file).
 
-An app's page (`src/pages/AppPage.tsx`) holds what stands under the head. `<StagePanel label>` puts something on the app's field: beside the line from 1024 px, under it on a phone. The first `.sec` of the page keeps clear of it.
+Adding a document takes its text in `src/content/legal/`, an entry in `documents.ts`, a route in `src/site.ts` and a `<Route>` with `<Legal path sections>`. The contents list, the links on the titles and the list at `/documents` follow from these.
+
+An app's page (`src/pages/AppPage.tsx`) holds what stands under the head. `<StagePanel label>` puts something on the app's field: beside the line from 1024 px, under it on a phone. With `hangs` it hangs from the last letters of the name instead, and on a phone the line follows under it. The first `.sec` of the page keeps clear of either. One of the two is filled at a time.
 
 ## Travel
 
@@ -50,6 +54,7 @@ Use a plain `<Link>`. `src/travel/` is the router's navigator in both builds: it
 - Every history entry remembers its scroll position, the dial's stop and the link that was pressed. Back, `BackLink` and a reload return there. A new page starts at its top.
 - `BackLink otherwise="/apps"` leads to the page this one was opened from; `otherwise` is for a direct visit.
 - A link to `/page#id` moves to that element and focuses it, in both builds. Give it `tabIndex={-1}`.
+- `showSection(id)` glides to a section of the page that shows, and `noteSection(id)` only names it in the address. Both keep the route in the hash build and add no history entry. A document's titles copy the cheesecakelabs.dev address in both builds.
 
 ## Shared components and classes
 
@@ -68,6 +73,7 @@ Use a plain `<Link>`. `src/travel/` is the router's navigator in both builds: it
 | `.tx` | Text link |
 | `.page`, `.sec`, `.cap`, `.sub`, `.links` | A page with a `PageHead`, a section, its small heading, a sentence under a title, a row of links |
 | `.doc`, `.doc-body` | A document |
+| `.form`, `.field` | The contact form and one labelled field |
 | `.vh` | For screen readers only |
 
 The colours to write with are `--ink`, `--acc`, `--paper`, `--mute`, `--hair` and `--wash`. They follow the app and the theme.

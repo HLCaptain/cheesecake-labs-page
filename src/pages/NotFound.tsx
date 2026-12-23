@@ -10,7 +10,7 @@ export default function NotFound() {
   }, [])
 
   return (
-    <div className="page">
+    <div className="page nf">
       {/* React moves this into <head> and removes it again on leaving the page. */}
       <meta name="robots" content="noindex" />
       <PageHead title="Not found">There is no page at this address: <code>{pathname}</code>.</PageHead>

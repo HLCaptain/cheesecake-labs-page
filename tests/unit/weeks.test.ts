@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { apps } from '../../src/apps/apps.ts'
-import { fullDate, weekDays, weekNumber, weekOf, weeksIn } from '../../src/apps/weeks.ts'
+import { fullDate, monthOf, weekDays, weekNumber, weekOf, weeksIn } from '../../src/apps/weeks.ts'
 
 const last = apps.length - 1
 const lastWeek = weekOf(apps[last].date)
@@ -30,4 +30,8 @@ test('it is the next one while the current week already has its app, and on a cl
     assert.deepEqual(quiet, [])
     assert.equal(current, false)
   }
+})
+
+test('a month has its whole name', () => {
+  assert.equal(monthOf('2026-12-07'), 'December 2026')
 })

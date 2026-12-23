@@ -84,6 +84,20 @@ function push(to: string) {
   change('on', link)
 }
 
+/** Puts a section of the page that shows into its address. The page and the history stay as they are. */
+export function noteSection(id: string) {
+  path = createPath({ ...parsePath(path), hash: `#${id}` })
+  history.replaceState(history.state, '', hrefOf(path))
+}
+
+/** Glides to a section of the page that shows. */
+export function showSection(id: string) {
+  noteSection(id)
+  const section = document.getElementById(id)!
+  section.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })
+  section.focus({ preventScroll: true })
+}
+
 const written = (to: To) => (typeof to === 'string' ? to : createPath(to))
 
 export const navigator: Navigator = {

@@ -5,8 +5,8 @@ import Footer from './components/Footer'
 import Header from './components/Header'
 import Stage from './components/Stage'
 import Statement from './components/Statement'
-import PrivacyBody from './content/legal/privacy'
-import TermsBody from './content/legal/terms'
+import { privacy } from './content/legal/privacy'
+import { terms } from './content/legal/terms'
 import AllApps from './pages/AllApps'
 import AppPage from './pages/AppPage'
 import Contact from './pages/Contact'
@@ -62,8 +62,8 @@ export function Pages() {
             {apps.map(({ id }) => <Route key={id} path={`/${id}`} element={<AppPage id={id} />} />)}
             <Route path="/contact" element={<Contact />} />
             <Route path="/documents" element={<Documents />} />
-            <Route path="/mindshift/privacy" element={<Legal path="/mindshift/privacy"><PrivacyBody /></Legal>} />
-            <Route path="/mindshift/terms" element={<Legal path="/mindshift/terms"><TermsBody /></Legal>} />
+            <Route path="/mindshift/privacy" element={<Legal path="/mindshift/privacy" sections={privacy} />} />
+            <Route path="/mindshift/terms" element={<Legal path="/mindshift/terms" sections={terms} />} />
             {Sketches && <Route path="/sketch/:name?" element={<Suspense><Sketches /></Suspense>} />}
             <Route path="*" element={<NotFound />} />
           </Routes>

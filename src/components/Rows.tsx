@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Lamp } from '../apps/AppIcon'
 import { appIndex, type StudioApp } from '../apps/apps'
 import { fullDate, weekNumber, weekOf } from '../apps/weeks'
-import type { StudioDocument } from '../content/documents'
+import { addressOf, type StudioDocument } from '../content/documents'
 import { dotOf } from '../palette'
 
 const tint = (stop: number) => ({ '--c': dotOf(stop) }) as CSSProperties
@@ -34,7 +34,7 @@ export function DocumentRow({ app, path, title }: StudioDocument) {
   return (
     <li>
       <Link className="press row" to={path} style={tint(appIndex(app))}>
-        <span className="vis"><span className="n">{title}</span></span>
+        <span className="vis"><span className="n">{title}</span><span className="l">{addressOf(path)}</span></span>
       </Link>
     </li>
   )

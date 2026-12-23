@@ -7,7 +7,7 @@ import { apps } from './apps.ts'
  */
 const day = 864e5
 const start = Date.parse(apps[0].date)
-const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 /** 0 for week 01. */
 export const weekOf = (time: string | number) => Math.floor((new Date(time).getTime() - start) / (7 * day))
@@ -15,9 +15,12 @@ export const weekNumber = (week: number) => String(week + 1).padStart(2, '0')
 
 export function shortDate(time: string | number) {
   const date = new Date(time)
-  return `${date.getUTCDate()} ${months[date.getUTCMonth()]}`
+  return `${date.getUTCDate()} ${months[date.getUTCMonth()].slice(0, 3)}`
 }
 export const fullDate = (time: string) => `${shortDate(time)} ${new Date(time).getUTCFullYear()}`
+
+/** "November 2026" */
+export const monthOf = (time: string) => `${months[new Date(time).getUTCMonth()]} ${new Date(time).getUTCFullYear()}`
 
 /** "21 to 27 Dec" */
 export function weekDays(week: number) {
