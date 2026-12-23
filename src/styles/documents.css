@@ -1,0 +1,160 @@
+/*
+ * A document: one column of about 65 characters, larger and looser than the rest of the site.
+ * From 1024 px the contents list stays in view beside the text; from 1200 px the text is in the
+ * middle and the app's other documents stand on its right.
+ */
+.doc {
+  display: grid;
+  grid-template-columns: minmax(0, 32em);
+  justify-content: center;
+  padding: calc(var(--header) + clamp(32px, 7vw, 88px)) var(--pad) 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.doc .crumb { padding: 0 0 12px; font-size: 15px; }
+.doc .crumb .bk { margin-right: 10px; }
+.doc h1 { font: 600 clamp(40px, 5.4vw, 64px)/1.05 var(--font-text); letter-spacing: -0.04em; }
+.doc :is(h1, dd, .tx) { overflow-wrap: anywhere; }
+@media (min-width: 720px) { .doc { font-size: 18px; } }
+
+/* The app's light behind the head: the colour goes on from its page. */
+.doc-wash {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(90% 100% at 90% 0, color-mix(in oklab, var(--lamp) 26%, transparent), #0000 70%);
+}
+
+.doc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-top: 28px; font-size: 15px; line-height: 1.45; }
+.doc-facts dt { font-size: 13px; color: var(--mute); }
+@media (max-width: 1023px) { .doc-facts .wide { grid-column: 1/-1; } }
+
+.doc-body { margin-top: clamp(40px, 5vw, 64px); }
+.doc-body h2 {
+  position: relative;
+  margin-top: clamp(44px, 5vw, 64px);
+  font: 500 clamp(21px, 2vw, 24px)/1.3 var(--font-text);
+  letter-spacing: -0.015em;
+  scroll-margin-top: 20px;
+}
+.doc-body h2:focus { outline: none; }
+.doc-body h3 { margin-top: 1.6em; font: 500 1em/1.4 var(--font-text); }
+.doc-body strong { font-weight: 600; }
+.doc-body :is(p, ul) { margin-top: 1em; }
+.doc-body h2 + *, .doc-body h3 + * { margin-top: 0.6em; }
+.doc-body > :first-child { margin-top: 0; }
+.doc-body ul { padding-left: 1.3em; list-style: disc; }
+.doc-body li { margin-top: 0.5em; }
+.doc-body li::marker { color: var(--mute); }
+
+/* Copies the address of its section. In the margin, seen when the title is pointed at; the ring around it is a 44 px target. */
+.section-link {
+  position: absolute;
+  top: 0.65em;
+  left: -44px;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--mute);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair), 0 8px 18px color-mix(in oklab, var(--ink) 10%, transparent);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: color 0.16s, opacity 0.16s, background-color 0.16s, box-shadow 0.16s;
+}
+.section-link::after { content: ''; position: absolute; inset: -4px; }
+.section-link:focus-visible { border-radius: 50%; }
+.section-link svg { grid-area: 1/1; transition: opacity 0.12s, transform 0.18s; }
+.section-link svg:last-child { opacity: 0; transform: scale(0.5); }
+.section-link.is-copied svg:first-child { opacity: 0; transform: scale(0.6); }
+.section-link.is-copied svg:last-child { opacity: 1; transform: none; }
+.doc-body h2:hover .section-link, .section-link:is(:focus-visible, .is-copied) { opacity: 1; }
+.section-link:is(:hover, :focus-visible, .is-copied) {
+  color: var(--acc);
+  background: color-mix(in oklab, var(--acc) 12%, var(--paper));
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+/* No margin to stand in: after the last word. It takes no width of its own, so it never starts a line. */
+@media (max-width: 900px) {
+  .doc-body h2 { padding-right: 44px; }
+  .section-link { position: relative; top: auto; left: auto; margin: -8px -42px -8px 6px; vertical-align: middle; transform: none; }
+}
+@media (hover: none) { .section-link, .section-link.is-copied { opacity: 1; background: none; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .section-link, .section-link svg { transition: none; } }
+
+.toc { display: none; }
+.toc ol { border-left: 1px solid var(--hair); }
+.toc a { display: block; margin-left: -1px; padding: 7px 0 7px 16px; border-left: 2px solid #0000; color: var(--mute); }
+.toc a[aria-current] { color: var(--ink); }
+.toc a:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .toc a:hover { color: var(--ink); } }
+.toc-mark { position: absolute; top: 0; left: 0; width: 2px; height: 0; border-radius: 1px; background: var(--acc); pointer-events: none; }
+.toc-mark.on { transition: transform 0.5s var(--spring), height 0.5s var(--spring); }
+@media (prefers-reduced-motion: reduce) { .toc-mark.on { transition: none; } }
+
+.more { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.more ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.more a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 1024px) {
+  .doc {
+    grid-template-columns: 220px minmax(0, 32em);
+    justify-content: start;
+    column-gap: clamp(48px, 5vw, 80px);
+    /* Room for the last titles to reach the top, where the contents list marks them. */
+    padding-bottom: max(0px, 100vh - 580px);
+  }
+  .doc > header { grid-column: 1/-1; }
+  .doc-facts { grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(32px, 5vw, 72px); }
+  .doc-body, .more { grid-column: 2; }
+  .toc, .more { font-size: 15px; line-height: 1.4; }
+  .toc {
+    position: sticky;
+    top: calc(var(--header) + 32px);
+    display: block;
+    grid-area: 2/1;
+    align-self: start;
+    max-height: calc(100vh - var(--header) - 48px);
+    margin-top: clamp(40px, 5vw, 64px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+@media (min-width: 1200px) {
+  .doc { grid-template-columns: minmax(0, 1fr) minmax(0, 32em) minmax(0, 1fr); }
+  .more {
+    position: sticky;
+    top: calc(var(--header) + 32px);
+    grid-area: 2/3;
+    align-self: start;
+    margin-top: clamp(40px, 5vw, 64px);
+    padding: 0;
+    border: 0;
+  }
+  .more ul { display: block; }
+}
+
+/* One line at the foot of the screen, for a moment. */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  opacity: 0;
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease-out;
+}
+.toast.on { opacity: 1; }

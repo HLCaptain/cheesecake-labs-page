@@ -1,0 +1,46 @@
+/* Contact: the form, and the other ways under it; side by side from 1024 px. */
+.form {
+  /* A red that reads on the paper in both themes. */
+  --error: color-mix(in oklab, oklch(0.567 0.216 20.3) 70%, var(--ink));
+  display: grid;
+  gap: 24px;
+  max-width: 34em;
+  margin-top: clamp(32px, 5vw, 56px);
+}
+.field { display: grid; gap: 6px; }
+.field label { font: 500 15px/1.3 var(--font-text); }
+.field small { font-size: 14px; line-height: 1.4; color: var(--mute); }
+.field-error { order: 1; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--error); }
+.field :is(input, textarea) {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  color: var(--ink);
+  font: 400 17px/1.45 var(--font-text);
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.field textarea { min-height: 10em; resize: vertical; }
+.field :is(input, textarea):focus-visible { outline-offset: 2px; border-radius: 16px; }
+.field [aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--error); }
+.field [readonly] { color: var(--mute); }
+
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.send [aria-disabled='true'] { opacity: 0.6; pointer-events: none; }
+.send p { font-size: 15px; line-height: 1.45; color: var(--mute); }
+
+.sent { max-width: 34em; margin-top: clamp(32px, 5vw, 56px); }
+.sent:focus { outline: none; }
+.sent h2 { font: 500 clamp(24px, 2.4vw, 30px)/1.25 var(--font-text); letter-spacing: -0.02em; }
+.sent p { margin: 8px 0 24px; overflow-wrap: anywhere; }
+
+.alt { display: grid; gap: 8px; margin-top: 40px; color: var(--mute); }
+.alt .cap { padding: 0; }
+.alt a { color: var(--ink); }
+.alt .social a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 1024px) {
+  .contact { display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 22em); column-gap: clamp(48px, 7vw, 120px); align-items: start; }
+  .contact .phd { grid-column: 1/-1; }
+  .alt { margin-top: clamp(32px, 5vw, 56px); padding-top: 4px; }
+}

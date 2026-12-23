@@ -1,0 +1,32 @@
+/*
+ * The colours that belong to no app: the studio's own tint. An app's tint replaces the four
+ * --ink, --acc, --paper and --lamp on the root (src/palette.ts), and the stage and the header
+ * wear a mix of two while the dial turns. Values are OKLCH, light then dark.
+ */
+:root {
+  color-scheme: light;
+
+  --ink: light-dark(oklch(0.22 0.03 150), oklch(0.955 0.01 150));
+  --acc: light-dark(oklch(0.48 0.1 150), oklch(0.8 0.1 150));
+  --paper: light-dark(oklch(0.977 0.006 150), oklch(0.15 0.008 150));
+  --lamp: light-dark(oklch(0.66 0.12 150), oklch(0.72 0.11 150));
+
+  /* The line of light where two apps' colours meet. */
+  --seam-light: light-dark(rgb(255 255 255 / 0.93), rgb(255 255 255 / 0.66));
+
+  --font-text: 'Lexend Deca Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pad: clamp(16px, 4vw, 48px);
+  /* The header floats over the top of every page. */
+  --header: 56px;
+  /* The 380 spring of src/motion/spring.ts, sampled over half a second. */
+  --spring: linear(0, 0.0589, 0.1839, 0.3264, 0.4619, 0.5801, 0.6781, 0.7566, 0.8179, 0.865, 0.9007, 0.9274, 0.9472, 0.9618, 0.9725, 0.9802, 0.9859, 0.9899, 0.9928, 0.9949, 0.9964, 0.9974, 0.9982, 0.9987, 0.9991, 0.9994);
+}
+
+[data-theme='dark'] { color-scheme: dark; }
+
+/* Declared where --ink is set, so each derives them from its own ink. */
+:root, .stage, .bar {
+  --hair: color-mix(in oklab, var(--ink) 16%, transparent);
+  --mute: color-mix(in oklab, var(--ink) 74%, transparent);
+  --wash: color-mix(in oklab, var(--ink) 6%, transparent);
+}

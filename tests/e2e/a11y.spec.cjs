@@ -1,22 +1,20 @@
 const { AxeBuilder } = require('@axe-core/playwright')
 const { test, expect, entry } = require('./helpers.cjs')
 
-// Reduced motion shows every section at once, so axe sees the whole page.
+// With reduced motion nothing drifts, so axe sees a page at rest.
 test.use({ reducedMotion: 'reduce' })
 
-const routes = ['/mindshift', '/mindshift/privacy', '/mindshift/terms', '/cheesecake']
+const routes = ['/', '/apps', '/mindshift', '/spliteasy', '/lexidash', '/buszozas', '/contact', '/documents', '/mindshift/privacy', '/mindshift/terms', '/no-such-page']
 
 for (const path of routes) {
   for (const theme of ['dark', 'light']) {
     test(`axe finds nothing serious: ${path} (${theme})`, async ({ page }) => {
-      await page.addInitScript((value) => window.localStorage.setItem('theme', value), theme)
+      await page.addInitScript((value) => window.localStorage.setItem('color-scheme', value), theme)
       await page.goto(entry(path))
       await expect(page.locator('h1').first()).toBeVisible()
-      // The stored theme is applied after the first paint; let its colour transitions finish.
+      // Let entrance transitions finish.
       await page.waitForFunction(() => document.getAnimations().length === 0)
       const axe = new AxeBuilder({ page })
-      // Amber on white fails contrast; its fix is an open design decision (STATE.md), teal is fixed.
-      if (path === '/cheesecake' && theme === 'light') axe.disableRules(['color-contrast'])
       const { violations } = await axe.analyze()
       const serious = violations
         .filter((violation) => ['serious', 'critical'].includes(violation.impact))
@@ -26,14 +24,20 @@ for (const path of routes) {
   }
 }
 
-test('closed mobile menu is out of the tab order and opens on demand', async ({ page, isMobile }) => {
+test('the menu opens as a dialog, keeps the focus, and gives it back', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the menu button exists only at phone width')
   await page.goto(entry('/mindshift'))
-  const closedMenu = page.locator('header > div[inert]')
-  await expect(closedMenu.getByRole('link', { name: 'How It Works' })).toHaveCount(1)
-  await page.getByRole('button', { name: 'Open menu' }).click()
-  await expect(closedMenu).toHaveCount(0)
-  await expect(page.getByRole('banner').getByRole('link', { name: 'How It Works' })).toBeVisible()
+  const button = page.getByRole('button', { name: 'Menu', exact: true })
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await button.click()
+  await expect(menu.getByRole('link', { name: 'Apps' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(button).toBeFocused()
+  await button.click()
+  await menu.getByRole('link', { name: 'Contact' }).click()
+  await expect(menu).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: 'Contact' })).toBeFocused()
 })
 
 test('skip link moves focus to the page heading', async ({ page }) => {
@@ -46,28 +50,41 @@ test('skip link moves focus to the page heading', async ({ page }) => {
   expect(page.url()).toContain('/mindshift/privacy')
 })
 
-test('reduced motion shows all content without waiting for scroll', async ({ page }) => {
-  await page.goto(entry('/mindshift'))
-  await expect(page.locator('h1')).toBeVisible()
-  const hidden = await page.locator('.animate-on-scroll, .hero-fade-up').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length)
-  expect(hidden).toBe(0)
-})
-
-for (const { path, brand } of [{ path: '/cheesecake', brand: 'CheeseCake Labs — Home' }, { path: '/mindshift', brand: 'MindShift — Home' }]) {
-  test(`${path} keeps mobile header controls reachable without overlap`, async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'the menu button exists only at phone width')
-    await page.goto(entry(path))
-    const boxes = []
-    for (const control of [page.getByRole('banner').getByLabel(brand), page.getByRole('button', { name: /switch to (light|dark) mode/i }), page.getByRole('button', { name: /open menu/i })]) {
-      await expect(control).toBeVisible()
-      boxes.push(await control.boundingBox())
+for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]]) {
+  test(`no page scrolls sideways at ${width} by ${height}, and the header's controls do not overlap`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    for (const path of routes) {
+      await page.goto(entry(path))
+      await expect(page.locator('h1').first()).toBeAttached()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     }
-    const [brandBox, themeBox, menuBox] = boxes
-    for (const box of [themeBox, menuBox]) {
-      expect(box.width).toBeGreaterThanOrEqual(44)
+    const boxes = await page.getByRole('banner').locator('> a, > nav a, > .seg, > .mb').evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect()).filter(({ width }) => width).map(({ left, right, height }) => ({ left, right, height })))
+    expect(boxes.length).toBeGreaterThan(1)
+    boxes.forEach((box, k) => {
       expect(box.height).toBeGreaterThanOrEqual(44)
-    }
-    expect(brandBox.x + brandBox.width).toBeLessThanOrEqual(themeBox.x)
-    expect(themeBox.x + themeBox.width).toBeLessThanOrEqual(menuBox.x)
+      if (k) expect(box.left).toBeGreaterThanOrEqual(boxes[k - 1].right)
+    })
   })
 }
+
+test('theme follows the system until one is pinned', async ({ page, isMobile }) => {
+  const theme = page.locator('html')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(entry('/'))
+  await expect(theme).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(theme).toHaveAttribute('data-theme', 'light')
+  const pin = async (name) => {
+    if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    const choice = page.getByRole('radio', { name })
+    await choice.click({ force: true })
+    await expect(choice).toBeChecked()
+    if (isMobile) await page.keyboard.press('Escape')
+  }
+  await pin('Dark')
+  await expect(theme).toHaveAttribute('data-theme', 'dark')
+  await page.reload()
+  await expect(theme).toHaveAttribute('data-theme', 'dark')
+  await pin('System')
+  await expect(theme).toHaveAttribute('data-theme', 'light')
+})

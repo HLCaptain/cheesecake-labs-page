@@ -2,22 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="CheeseCake Labs — AI-powered outsourcing for enterprise frontend and app development. Ship beautiful products faster with our AI agents and elite developers." />
-    <meta name="keywords" content="AI development, enterprise software, frontend development, outsourcing, React, mobile apps" />
-    <meta property="og:title" content="CheeseCake Labs — Next-Gen AI Development" />
-    <meta property="og:description" content="Accelerate your product development with AI agents and elite human developers." />
+    <link rel="icon" type="image/svg+xml" href="./icons/studio.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Before the first paint: the pinned theme, or the system's. src/theme.ts takes over from here.
+      ;(function () {
+        var pinned
+        try { pinned = localStorage.getItem('color-scheme') } catch (e) {}
+        var dark = matchMedia('(prefers-color-scheme: dark)').matches
+        if (location.hash.indexOf('#/') === 0 || !/^\/(cheesecake)?$/.test(location.pathname)) document.documentElement.dataset.elsewhere = ''
+        document.documentElement.dataset.theme = pinned === 'light' || pinned === 'dark' ? pinned : dark ? 'dark' : 'light'
+      })()
+    </script>
+    <meta name="theme-color" content="#f5f9f5" />
+    <meta name="description" content="CheeseCake Labs makes small apps that do one job each. SplitEasy splits the bill, MindShift blocks the apps you choose during the hours you set." />
+    <meta property="og:title" content="CheeseCake Labs: small apps, one job each" />
+    <meta property="og:description" content="CheeseCake Labs makes small apps that do one job each. SplitEasy splits the bill, MindShift blocks the apps you choose during the hours you set." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://cheesecakelabs.dev/" />
     <link rel="canonical" href="https://cheesecakelabs.dev/" />
     <meta name="twitter:card" content="summary" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <title>CheeseCake Labs — Next-Gen AI Development</title>
+    <title>CheeseCake Labs: small apps, one job each</title>
   </head>
   <body>
+    <!-- Unknown addresses and old #/ links are answered with the landing's HTML: do not show it for them. -->
+    <style>[data-elsewhere] #root[data-page] { visibility: hidden }</style>
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>

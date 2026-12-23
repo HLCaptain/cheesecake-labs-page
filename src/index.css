@@ -1,165 +1,47 @@
 @import 'tailwindcss';
-
-/* Dark theme and the MindShift accent are the defaults; the selectors below override them. */
-@theme static {
-  --font-sans: Inter, system-ui, sans-serif;
-
-  --color-page: #0a0a0f;
-  --color-alt: #0d0d14;
-  --color-surface: #111118;
-  --color-field: #1a1a24;
-  --color-ink: #f5f0e8;
-  --color-muted: #b8b0a0;
-  --color-line: rgba(255, 255, 255, 0.08);
-
-  --color-accent: #14b8a6;
-  --color-accent-hover: #2dd4bf;
-  --color-accent-dark: #0d9488;
-  --color-accent-darker: #0f766e;
-  /* Accent as a text or icon colour; darker in the light theme to keep 4.5:1. */
-  --color-accent-text: #14b8a6;
-  --color-accent-text-hover: #2dd4bf;
-  --color-on-accent: #0a0a0f;
-
-  /* Tailwind 3 reds, which the form error states were designed with. */
-  --color-red-400: #f87171;
-  --color-red-500: #ef4444;
-}
-
-[data-theme='light'] {
-  --color-page: #fafafa;
-  --color-alt: #f3f4f6;
-  --color-surface: #ffffff;
-  --color-field: #f0f0f0;
-  --color-ink: #111827;
-  --color-muted: #374151;
-  --color-line: rgba(17, 24, 39, 0.12);
-  --color-accent-text: #0f766e;
-  --color-accent-text-hover: #115e59;
-  --scrollbar-track: #f3f4f6;
-  --scrollbar-thumb: #d1d5db;
-  --selection-bg: rgba(245, 158, 11, 0.25);
-}
-
-[data-brand='cheesecake'] {
-  --color-accent: #f59e0b;
-  --color-accent-hover: #fbbf24;
-  --color-accent-dark: #d97706;
-  --color-accent-darker: #b45309;
-  --color-accent-text: #f59e0b;
-  --color-accent-text-hover: #fbbf24;
-}
+@import '@fontsource-variable/lexend-deca/wght.css';
+@import './tokens.css';
+@import './styles/parts.css';
+@import './styles/header.css';
+@import './styles/stage.css';
+@import './styles/app.css';
+@import './styles/ruler.css';
+@import './styles/lists.css';
+@import './styles/pages.css';
+@import './styles/documents.css';
+@import './styles/contact.css';
+@import './styles/travel.css';
 
 @layer base {
-  :root {
-    --scrollbar-track: #0a0a0f;
-    --scrollbar-thumb: #22222f;
-    --selection-bg: rgba(245, 158, 11, 0.3);
-  }
-
-  /* Tailwind 3 defaults this design was built on (Tailwind 4 changed them). */
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: #e5e7eb;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: #9ca3af;
-  }
-
-  button:not(:disabled),
-  [role='button']:not(:disabled) {
-    cursor: pointer;
-  }
-
   html {
-    @media (prefers-reduced-motion: no-preference) {
-      scroll-behavior: smooth;
-    }
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    background-color: var(--color-page);
+    background: var(--paper);
+    scrollbar-gutter: stable;
+    /* A link that takes the focus going backwards is scrolled clear of the header. */
+    scroll-padding-top: calc(var(--header) + 12px);
   }
+
+  html:has(dialog[open]) { overflow: hidden; }
 
   body {
-    background-color: var(--color-page);
-    color: var(--color-ink);
-    overflow-x: hidden;
-    transition: background-color 0.2s ease-out, color 0.2s ease-out;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.55 var(--font-text);
+    overflow-x: clip;
   }
 
-  /* One keyboard focus ring for links, buttons and form fields. */
+  #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  main { flex: 1; }
+  h1:focus { outline: none; }
+  button { cursor: pointer; text-align: inherit; }
+
   :focus-visible {
-    outline: 2px solid var(--color-accent-text);
-    outline-offset: 2px;
-  }
-
-  ::selection {
-    background-color: var(--selection-bg);
-    color: var(--color-ink);
-  }
-
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border-radius: 3px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #f59e0b;
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
-
-@utility text-gradient {
-  background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-accent) 60%, var(--color-accent-dark) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-
-  [data-theme='light'] & {
-    background-image: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent) 60%, var(--color-accent-darker) 100%);
-  }
-}
-
-/* Entrance motion is opt-in: with reduced motion everything is simply there. */
-@media (prefers-reduced-motion: no-preference) {
-  /* Sections fade up once when they scroll into view (useReveal adds .visible). */
-  .animate-on-scroll {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    will-change: transform, opacity;
-  }
-
-  /* Hero content fades up in sequence on load. */
-  .hero-fade-up {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-    will-change: transform, opacity;
-  }
-
-  .animate-on-scroll.visible,
-  .hero-fade-up.visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Stagger delays. Unlayered on purpose: the transition shorthands above would reset Tailwind's delay utilities. */
-.delay-100 { transition-delay: 100ms; }
-.delay-200 { transition-delay: 200ms; }
-.delay-300 { transition-delay: 300ms; }
-.delay-400 { transition-delay: 400ms; }
-.delay-500 { transition-delay: 500ms; }

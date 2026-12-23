@@ -1,0 +1,122 @@
+/*
+ * SplitEasy's receipt (ReceiptStage.tsx). Its colours have the prefix --bill-, so they stay
+ * apart from the page's own --ink and --paper. Paper.ts and src/stage/Scene.ts read them.
+ */
+:root {
+  --bill-grip: #0c2a22;
+  --bill-grip-type: #d8fbec;
+  --bill-lift: 0 1px 2px rgb(12 42 34 / 0.12), 0 8px 24px rgb(12 42 34 / 0.16);
+
+  --bill-paper: #fdfcf8;
+  --bill-ink: #16211d;
+  --bill-ink-soft: #56625d;
+
+  /* The two people sharing the bill: you on the left, Ben on the right. */
+  --bill-you-mark: #a5ecd0;
+  --bill-ben-mark: #ffc4b0;
+  --bill-shadow: #0f3b34;
+  --bill-shadow-strength: 0.3;
+}
+
+[data-theme='dark'] {
+  --bill-grip: #0b3a3a;
+  --bill-lift: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.28);
+
+  --bill-paper: #efece4;
+  --bill-shadow: #041a16;
+  --bill-shadow-strength: 0.5;
+}
+
+/* The receipt's place under the letters. Its strips open and its shadow falls past it, over the page's margins on a phone. */
+.act-slot { height: 100%; }
+.act-air {
+  --room: 60px;
+  position: absolute;
+  inset: -24px calc(-1 * var(--room)) -96px;
+  z-index: -1;
+  pointer-events: none;
+}
+.act-hand { z-index: 3; }
+.act-air canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 719px) { .act-air { --room: var(--pad); } }
+
+.grip {
+  position: absolute;
+  z-index: 3;
+  top: -2.25rem;
+  left: -2.25rem;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--bill-grip-type);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+.grip[hidden] { display: none; }
+
+.grip::before {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--bill-grip);
+  box-shadow: var(--bill-lift);
+  transition: scale 0.18s ease-out;
+}
+
+.grip:not([data-shown='true']) { opacity: 0; pointer-events: none; }
+.grip[data-held]::before { scale: 1.12; }
+.grip[data-held] { cursor: grabbing; }
+.grip:focus-visible::before { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Tape for the torn receipt, between the two sums. */
+.again { position: absolute; left: calc(50% - 22px); bottom: 2px; z-index: 3; transition: opacity 0.25s, scale 0.25s; }
+.press.again > .vis { background: var(--bill-grip); color: var(--bill-grip-type); box-shadow: var(--bill-lift); }
+.press.again:disabled { opacity: 0; scale: 0.7; }
+
+/* The finished receipt as plain text: seen without JavaScript or WebGL, and read as the bill by screen readers beside the drawn one. */
+.plain-receipt {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+}
+
+.plain-receipt dl {
+  align-self: start;
+  width: min(48%, 14rem);
+  padding-top: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.25rem 0.25rem 0.75rem 0.75rem;
+  background: var(--bill-paper);
+  color: var(--bill-ink);
+  font-size: 0.875rem;
+}
+
+.plain-receipt dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.plain-sum { margin-top: 0.5rem; font-weight: 700; }
+.plain-sum[data-person='you'] { background: var(--bill-you-mark); }
+.plain-sum[data-person='ben'] { background: var(--bill-ben-mark); }
+
+.act-slot:not([data-drawn='never']) .plain-receipt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
