@@ -3,6 +3,9 @@ const { test, expect, entry } = require('./helpers.cjs')
 // The receipt act on SplitEasy's page, driven by real touch events: a mouse would never show a stolen scroll.
 const grip = (page) => page.getByRole('slider', { name: /tear the bill/i })
 const again = (page) => page.getByRole('button', { name: 'Tape it back' })
+// Without a graphics card, as on GitHub's computers, a frame takes a tenth of a second or more. Same checks, more patience.
+const patient = { timeout: 25_000 }
+test.beforeEach(() => test.slow())
 const cents = (text) => [...text.matchAll(/€(\d+)\.(\d\d)/g)].map((m) => Number(m[1]) * 100 + Number(m[2]))
 
 async function finger(page) {
@@ -22,7 +25,7 @@ async function finger(page) {
   }
 }
 
-const drawn = (page) => expect(page.locator('.act-slot')).toHaveAttribute('data-drawn', 'yes', { timeout: 15_000 })
+const drawn = (page) => expect(page.locator('.act-slot')).toHaveAttribute('data-drawn', 'yes', patient)
 const centre = (page) => grip(page).evaluate((element) => {
   const box = element.getBoundingClientRect()
   return [box.left + box.width / 2, box.top + box.height / 2]
@@ -32,11 +35,11 @@ const centre = (page) => grip(page).evaluate((element) => {
 async function open(page) {
   await page.goto(entry('/spliteasy'))
   await drawn(page)
-  await expect(grip(page)).toHaveAttribute('data-shown', 'true', { timeout: 15_000 })
+  await expect(grip(page)).toHaveAttribute('data-shown', 'true', patient)
   // Taking hold stops the act's own performance; Home heals what it has torn.
   await grip(page).focus()
   await page.keyboard.press('Home')
-  await expect(grip(page)).toHaveAttribute('aria-valuenow', '1', { timeout: 8000 })
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '1', patient)
   await page.waitForTimeout(400)
   return centre(page)
 }
@@ -45,13 +48,13 @@ test('untouched it tears a little by itself, once, and then waits', async ({ pag
   await page.goto(entry('/spliteasy'))
   await drawn(page)
   await page.locator('.act-slot').scrollIntoViewIfNeeded()
-  await expect(grip(page)).toHaveAttribute('aria-valuenow', '3', { timeout: 15_000 })
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '3', patient)
   let place = [0, 0]
   await expect.poll(async () => {
     const before = place
     place = await centre(page)
     return Math.abs(place[1] - before[1])
-  }, { intervals: [300] }).toBeLessThan(1)
+  }, { intervals: [300], ...patient }).toBeLessThan(1)
   await page.waitForTimeout(1500)
   await expect(grip(page)).toHaveAttribute('aria-valuenow', '3')
   expect(Math.abs((await centre(page))[1] - place[1])).toBeLessThan(2)
@@ -64,10 +67,10 @@ test('a straight pull splits the bill fairly, and tape mends it', async ({ page,
   const [x, y] = await open(page)
   const { y: top } = await page.locator('.act-slot').boundingBox()
   await touch([[x, y], [x, top + 90]])
-  await expect(again(page)).toBeEnabled({ timeout: 8000 })
+  await expect(again(page)).toBeEnabled(patient)
   await expect(page.getByText(/The bill is split/)).toHaveText('The bill is split. You pay €28.50, Ben pays €28.50.')
   await again(page).click()
-  await expect(again(page)).toBeDisabled({ timeout: 8000 })
+  await expect(again(page)).toBeDisabled(patient)
   await expect(grip(page)).toHaveAttribute('aria-valuenow', '1')
 })
 
@@ -86,7 +89,7 @@ test('leaning gives whole dishes away, letting go keeps the tear, pulling down h
   expect(await grip(page).getAttribute('aria-valuetext')).toBe(value)
   const at = await centre(page)
   await touch([at, [at[0], at[1] + 200]])
-  await expect(grip(page)).toHaveAttribute('aria-valuenow', '1', { timeout: 5000 })
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '1', patient)
 })
 
 test('a vertical swipe on the paper scrolls the page', async ({ page, isMobile }) => {
@@ -104,25 +107,25 @@ test('a vertical swipe on the paper scrolls the page', async ({ page, isMobile }
 test('a tap on the grip does the whole job', async ({ page }) => {
   const [x, y] = await open(page)
   await page.mouse.click(x, y)
-  await expect(again(page)).toBeEnabled({ timeout: 8000 })
+  await expect(again(page)).toBeEnabled(patient)
 })
 
 test('the keyboard tears, steers, finishes and mends', async ({ page }) => {
   await open(page)
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowUp')
-  await expect(grip(page)).toHaveAttribute('aria-valuenow', '2')
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '2', patient)
   await page.keyboard.press('End')
-  await expect(again(page)).toBeFocused({ timeout: 8000 })
+  await expect(again(page)).toBeFocused(patient)
   await page.keyboard.press('Enter')
-  await expect(grip(page)).toBeFocused({ timeout: 8000 })
+  await expect(grip(page)).toBeFocused(patient)
 })
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('shows the finished act, still', async ({ page }) => {
     await page.goto(entry('/spliteasy'))
-    await expect(again(page)).toBeEnabled({ timeout: 15_000 })
+    await expect(again(page)).toBeEnabled(patient)
     const canvas = page.locator('.act-air canvas')
     // A headless browser with a graphics card drops its first context after a moment and gives it back a second later.
     await page.waitForTimeout(2000)
@@ -138,7 +141,7 @@ test('without WebGL the finished receipt is there as text', async ({ page }) => 
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type.startsWith('webgl') ? null : original.call(this, type, ...rest) }
   })
   await page.goto(entry('/spliteasy'))
-  await expect(page.locator('.plain-sum').first()).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('.plain-sum').first()).toBeVisible(patient)
   await expect(page.locator('.plain-sum').first()).toHaveText('You€28.50')
 })
 

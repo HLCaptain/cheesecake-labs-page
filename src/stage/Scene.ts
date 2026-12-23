@@ -27,6 +27,9 @@ void main() {
   gl_Position = vec4(p * 2. - 1., 0., 1.);
 }`
 
+/** The longest step the motion stays stable with, in seconds. */
+const longestStep = 0.05
+
 const blurShader = `
 in vec2 uv; out vec4 color;
 uniform sampler2D image; uniform vec2 stride;
@@ -64,6 +67,8 @@ export class Scene {
   private ratio = 1
   private frame = 0
   private last = 0
+  /** How long the frame before took, in seconds. */
+  private gap = 0
   private time = 40
   private visible = false
   private calm = false
@@ -143,19 +148,27 @@ export class Scene {
   wake() {
     this.quiet = 0
     if (this.frame || !this.act || !this.visible || document.hidden || !this.width) return
-    this.last = 0
+    this.last = this.gap = 0
     this.frame = requestAnimationFrame(this.tick)
   }
 
   private readonly tick = (now: number) => {
     this.frame = 0
     if (!this.visible || document.hidden || !this.act) return
-    const dt = this.last ? Math.min((now - this.last) / 1000, 0.05) : 1 / 60
-    const moving = this.act.step(dt, this.time)
-    this.pace(this.last ? now - this.last : 0)
-    if (!this.calm) this.time += dt
+    const gap = this.last ? (now - this.last) / 1000 : 1 / 60
+    // One late frame must not make the object jump. Where every frame is late it still moves at its real speed, in several small steps.
+    const passed = Math.min(gap, Math.max(longestStep, this.gap), 0.3)
+    const steps = Math.ceil(passed / longestStep)
+    const dt = passed / steps
+    let moving = false
+    for (let i = 0; i < steps; i++) {
+      moving = this.act.step(dt, this.time)
+      if (!this.calm) this.time += dt
+    }
+    this.pace(gap)
+    this.gap = gap
     this.last = now
-    this.quiet = moving ? 0 : this.quiet + dt
+    this.quiet = moving ? 0 : this.quiet + passed
     // A breath is slow: half the frames are enough and save battery.
     this.skipped = !moving && !this.skipped
     if (!this.skipped || this.calm) this.draw()
@@ -163,7 +176,7 @@ export class Scene {
   }
 
   private pace(gap: number) {
-    if (gap > 24 && gap < 400) this.late++
+    if (gap > 0.024) this.late++
     else if (this.late > 0) this.late -= 0.5
     if (this.late < 8 || this.ratio <= 1) return
     this.late = 0
