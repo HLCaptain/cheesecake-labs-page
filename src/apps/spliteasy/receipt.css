@@ -82,7 +82,7 @@
 .press.again > .vis { background: var(--bill-grip); color: var(--bill-grip-type); box-shadow: var(--bill-lift); }
 .press.again:disabled { opacity: 0; scale: 0.7; }
 
-/* The finished receipt as plain text: seen without JavaScript or WebGL, and read by screen readers beside the drawn one. */
+/* The finished receipt as plain text: seen without JavaScript or WebGL, and read as the bill by screen readers beside the drawn one. */
 .plain-receipt {
   display: flex;
   justify-content: center;

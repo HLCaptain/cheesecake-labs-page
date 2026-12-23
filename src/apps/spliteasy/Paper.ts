@@ -2,7 +2,7 @@ import { bill, money, totals, type Share } from './bill'
 
 /**
  * What is printed on the receipt, as a picture the sheet is covered with. When a
- * dish is split, its line fades out and each strip prints its own share.
+ * dish is split, its line fades out, and then each strip prints its own share.
  */
 export interface Layout {
   width: number
@@ -27,6 +27,8 @@ interface Line {
   shown: Share | null
   /** 0: the dish as ordered. 1: split. */
   split: number
+  /** 1: the grip is over it, and its words keep clear of that. */
+  aside: number
 }
 
 const face = '"Lexend Deca Variable", system-ui, sans-serif'
@@ -34,11 +36,13 @@ const face = '"Lexend Deca Variable", system-ui, sans-serif'
 export class Paper {
   readonly canvas = document.createElement('canvas')
   private readonly context = this.canvas.getContext('2d')!
-  private lines: Line[] = bill.dishes.map(() => ({ share: null, shown: null, split: 0 }))
+  private lines: Line[] = bill.dishes.map(() => ({ share: null, shown: null, split: 0, aside: 0 }))
   private place: Layout = layout(300, 360)
   private ratio = 2
   private colors = { paper: '', ink: '', soft: '', you: '', ben: '' }
-  private counted = { you: 0, ben: 0 }
+  /** Where the grip rests on the sheet, if there is one. */
+  grip: { x: number; v: number } | null = null
+  private gripX = 0
   /** Set when the picture changed and must be sent to the graphics card again. */
   dirty = true
 
@@ -70,17 +74,23 @@ export class Paper {
 
   /** Moves the ink along; returns true while something is still changing. */
   step(dt: number, instant: boolean) {
-    const goal = totals(bill.dishes, this.shares)
+    const { grip } = this
     let moving = false
-    const approach = (value: number, to: number, rate: number, least: number) => {
+    const approach = (value: number, to: number) => {
       if (value === to) return value
       moving = true
-      const next = value + (to - value) * (instant ? 1 : Math.min(1, dt * rate))
-      return Math.abs(to - next) < least ? to : next
+      const next = value + (to - value) * (instant ? 1 : Math.min(1, dt * 11))
+      return Math.abs(to - next) < 0.01 ? to : next
     }
-    for (const line of this.lines) line.split = approach(line.split, line.share ? 1 : 0, 11, 0.01)
-    this.counted.you = approach(this.counted.you, goal.you, 14, 1)
-    this.counted.ben = approach(this.counted.ben, goal.ben, 14, 1)
+    this.lines.forEach((line, i) => {
+      const middle = this.place.first + this.place.line * (i + 0.5)
+      line.split = approach(line.split, line.share ? 1 : 0)
+      line.aside = approach(line.aside, grip && Math.abs(middle - grip.v) < 38 ? 1 : 0)
+    })
+    if (grip && Math.abs(grip.x - this.gripX) > 0.5 && this.lines.some((line) => line.aside)) {
+      this.gripX = grip.x
+      moving = true
+    }
     this.dirty ||= moving
     return moving
   }
@@ -112,31 +122,42 @@ export class Paper {
     write(money(sum), width - side, 38, `400 ${size - 2}px ${face}`, 'right', 1, colors.soft)
 
     bill.dishes.forEach((dish, i) => {
-      const { split, shown } = this.lines[i]
+      const { split, shown, aside } = this.lines[i]
+      // One after the other, so the two never lie on top of each other.
+      const [whole, parts] = [1 - 2 * split, 2 * split - 1]
       const y = first + line * (i + 0.5)
       // The seam runs at a slant: text keeps clear of the closest point beside its own line.
       const beside = [-0.5, 0, 0.5].map((k) => seamAt(y + size * k))
       const plain = `500 ${size}px ${face}`
-      write(dish.name, side, y, plain, 'left', 1 - split)
-      write(money(dish.cents).slice(1), width - side, y, plain, 'right', 1 - split)
-      if (split <= 0.01 || !shown) return
-      const [half, whole] = [totals([dish], ['half']), dish.cents]
-      const strip = (from: number, to: number, cents: number, name: string) => {
+      write(dish.name, side, y, plain, 'left', whole)
+      write(money(dish.cents).slice(1), width - side, y, plain, 'right', whole)
+      if (parts <= 0 || !shown) return
+      const half = shown === 'half' && totals([dish], ['half'])
+      const name = half ? `½ ${dish.name}` : dish.name
+      const strip = (from: number, to: number, cents: number) => {
         const price = money(cents).slice(1)
         c.font = plain
-        const room = to - from - c.measureText(price).width - 10
-        // A narrow strip keeps the price and shortens or drops the name.
-        const fits = [name, name.replace('½ ', '')].find((label) => c.measureText(label).width <= room)
-        if (fits) write(fits, from, y, plain, 'left', split)
-        write(price, to, y, plain, 'right', split)
+        const wanted = c.measureText(name).width + c.measureText(price).width
+        // On a narrow strip the line is set smaller, and a name that is still too long is cut short.
+        const small = Math.max(12, Math.min(size, Math.floor((2 * size * (to - from - 8)) / wanted) / 2))
+        const font = `500 ${small}px ${face}`
+        let label = name
+        if (small === 12) {
+          c.font = font
+          const room = to - from - 5 - c.measureText(price).width
+          for (let cut = name.length - 1; cut > 0 && c.measureText(label).width > room; cut--) label = `${name.slice(0, cut).trimEnd()}…`
+        }
+        write(label, from, y, font, 'left', parts)
+        write(price, to, y, font, 'right', parts)
       }
-      const gap = 11
-      if (shown !== 'ben') strip(side, Math.min(...beside) - gap, shown === 'half' ? half.you : whole, shown === 'half' ? `½ ${dish.name}` : dish.name)
-      if (shown !== 'you') strip(Math.max(...beside) + gap, width - side, shown === 'half' ? half.ben : whole, shown === 'half' ? `½ ${dish.name}` : dish.name)
+      const [left, right] = [Math.min(...beside) - 11, Math.max(...beside) + 11]
+      if (shown !== 'ben') strip(side, left + Math.min(0, this.gripX - 34 - left) * aside, half ? half.you : dish.cents)
+      if (shown !== 'you') strip(right + Math.max(0, this.gripX + 34 - right) * aside, width - side, half ? half.ben : dish.cents)
     })
 
     // Each strip ends in its own sum, on that person's colour.
     const seam = seamAt(sums + 30)
+    const { you, ben } = totals(bill.dishes, this.shares)
     c.fillStyle = colors.you
     c.fillRect(0, sums, seam, height - sums)
     c.fillStyle = colors.ben
@@ -144,8 +165,8 @@ export class Paper {
     const big = `700 ${Math.min(27, width * 0.082)}px ${face}`
     const small = `600 ${size - 1}px ${face}`
     write('You', side, sums + 22, small, 'left', 1)
-    write(money(Math.round(this.counted.you)), side, sums + 48, big, 'left', 1)
+    write(money(you), side, sums + 48, big, 'left', 1)
     write('Ben', width - side, sums + 22, small, 'right', 1)
-    write(money(Math.round(this.counted.ben)), width - side, sums + 48, big, 'right', 1)
+    write(money(ben), width - side, sums + 48, big, 'right', 1)
   }
 }

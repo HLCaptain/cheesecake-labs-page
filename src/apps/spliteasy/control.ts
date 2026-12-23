@@ -20,7 +20,7 @@ interface Parts {
 }
 
 /** How the act tears by itself: straight, then over to you, then back. */
-const showing = (k: number) => 0.5 + Math.sin(Math.max(0, k - 0.02) * 6.6) * 0.27 * (1 - 0.1 * k)
+const showing = (k: number) => 0.5 + Math.sin(Math.max(0, k - 0.06) * 7.2) * 0.27 * (1 - 0.1 * k)
 const straight = (k: number) => 0.5 + Math.sin(k * 9) * 0.02
 
 /** Wires the act to the page: canvas, grip, the name it hangs from, keyboard, and what it does untouched. */
@@ -107,7 +107,11 @@ export function createReceipt({ backdrop, slot, grip, pegs, changed, lost }: Par
   const perform = () => {
     if (!untouched || !printed || !seen) return
     untouched = false
-    act.pause(0.35, () => act.play(1.8, showing, act.lines[2] - 12))
+    act.pause(0.35, () => {
+      // It stops where the grip stands beside the dish given to you, over no words.
+      const [, above, given] = act.lines
+      act.play(1.8, showing, given - 0.9 * (given - above))
+    })
   }
   const sight = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting

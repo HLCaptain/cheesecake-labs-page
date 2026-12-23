@@ -46,10 +46,15 @@ test('untouched it tears a little by itself, once, and then waits', async ({ pag
   await drawn(page)
   await page.locator('.act-slot').scrollIntoViewIfNeeded()
   await expect(grip(page)).toHaveAttribute('aria-valuenow', '3', { timeout: 15_000 })
-  const place = await centre(page)
+  let place = [0, 0]
+  await expect.poll(async () => {
+    const before = place
+    place = await centre(page)
+    return Math.abs(place[1] - before[1])
+  }, { intervals: [300] }).toBeLessThan(1)
   await page.waitForTimeout(1500)
   await expect(grip(page)).toHaveAttribute('aria-valuenow', '3')
-  expect(Math.abs((await centre(page))[1] - place[1])).toBeLessThan(20)
+  expect(Math.abs((await centre(page))[1] - place[1])).toBeLessThan(2)
   await expect(again(page)).toBeDisabled()
 })
 
@@ -108,8 +113,8 @@ test('the keyboard tears, steers, finishes and mends', async ({ page }) => {
   await page.keyboard.press('ArrowUp')
   await expect(grip(page)).toHaveAttribute('aria-valuenow', '2')
   await page.keyboard.press('End')
-  await expect(again(page)).toBeEnabled({ timeout: 8000 })
-  await again(page).press('Enter')
+  await expect(again(page)).toBeFocused({ timeout: 8000 })
+  await page.keyboard.press('Enter')
   await expect(grip(page)).toBeFocused({ timeout: 8000 })
 })
 
@@ -178,7 +183,7 @@ for (const [width, height] of [[320, 568], [390, 660], [390, 844], [430, 932], [
         size: parseFloat(getComputedStyle(name.querySelector('.nm')).fontSize),
         letters: { left: letters.left, right: letters.right },
         slot: box('.act-slot'),
-        words: ['.lines', '.act', '.soon', '.vw > .sec .parts'].map(box),
+        words: ['.lines', '.act', '.vw > .sec .parts'].map(box),
       }
     })
     const { slot, letters } = found

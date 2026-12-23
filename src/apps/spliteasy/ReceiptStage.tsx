@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import Icon from '../../components/Icon'
 import StagePanel from '../../components/StagePanel'
 import { theDial } from '../../dial/Dial'
@@ -34,7 +34,9 @@ function Receipt() {
   const backdrop = useRef<HTMLDivElement>(null)
   const slot = useRef<HTMLDivElement>(null)
   const grip = useRef<HTMLDivElement>(null)
+  const tape = useRef<HTMLButtonElement>(null)
   const control = useRef<ReceiptControl | null>(null)
+  const steering = useRef(false)
   const [state, setState] = useState(none)
   const [drawn, setDrawn] = useState<'soon' | 'yes' | 'never'>('soon')
   const live = drawn === 'yes'
@@ -52,7 +54,10 @@ function Receipt() {
         slot: slot.current,
         grip: grip.current,
         pegs: pegs(),
-        changed: setState,
+        changed(next) {
+          steering.current = document.activeElement === grip.current
+          setState(next)
+        },
         lost: () => setBuild((n) => n + 1),
       })
       control.current = made
@@ -68,6 +73,11 @@ function Receipt() {
       setDrawn('soon')
     }
   }, [build])
+
+  // The grip goes when the paper is in two, and by now it has lost the focus; a keyboard on it goes on to the tape.
+  useLayoutEffect(() => {
+    if (state.done && steering.current) tape.current?.focus({ preventScroll: true })
+  }, [state.done])
 
   const press = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
@@ -87,8 +97,13 @@ function Receipt() {
     <div ref={slot} className="act-slot" data-drawn={drawn}>
       <div ref={backdrop} className="act-air" aria-hidden="true" />
       <div className="plain-receipt">
-        {(['you', 'ben'] as const).map((person) => (
-          <dl key={person}>
+        {/* Beside the drawn receipt, whose grip says who pays what, only the bill itself. */}
+        {drawn !== 'never' ? (
+          <dl aria-label={`The bill, ${bill.place}`}>
+            {bill.dishes.map(({ name, cents }) => <div key={name}><dt>{name}</dt><dd>{money(cents)}</dd></div>)}
+          </dl>
+        ) : (['you', 'ben'] as const).map((person) => (
+          <dl key={person} aria-label={person === 'you' ? 'You pay half' : 'Ben pays half'}>
             {bill.dishes.map((dish) => (
               <div key={dish.name}>
                 <dt>½ {dish.name}</dt>
@@ -125,7 +140,7 @@ function Receipt() {
           </svg>
         </div>
       </div>
-      <button type="button" data-again className="press ib again" aria-label="Tape it back" disabled={!live || !state.done} onClick={() => control.current?.again()}>
+      <button ref={tape} type="button" data-again className="press ib again" aria-label="Tape it back" disabled={!live || !state.done} onClick={() => control.current?.again()}>
         <span className="vis"><Icon name="mend" weight={2.4} /></span>
       </button>
       <p className="vh" aria-live="polite">{live && state.done ? `The bill is split. ${shares}.` : ''}</p>

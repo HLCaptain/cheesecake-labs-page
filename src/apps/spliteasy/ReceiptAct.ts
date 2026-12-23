@@ -69,7 +69,7 @@ export interface Hooks {
 type Motion = (dt: number) => boolean
 
 /** The grip sits this far below the tip, so the thumb never covers the dish being split. */
-export const gripBelow = 47
+const gripBelow = 47
 
 export class ReceiptAct implements Act {
   readonly paper = new Paper()
@@ -304,6 +304,9 @@ export class ReceiptAct implements Act {
     const speed = Math.abs(this.tear.tip - before) / Math.max(dt, 0.001)
     this.tension += (Math.min(1, speed / 700) * (this.done ? 0 : 1) - this.tension) * Math.min(1, dt * 10)
     const swinging = this.tear.step(dt, time, this.calm)
+    // The words step aside only for a grip that rests: under a moving one they would be printed anew in every frame.
+    if (this.done) this.paper.grip = null
+    else if (!this.hand && speed < 3 && this.tension < 0.05) this.paper.grip = { x: this.tear.tipX, v: this.tear.tip + gripBelow }
     const printing = this.paper.step(dt, this.calm)
     const tipX = this.tear.tipX
     this.hooks.moved(
