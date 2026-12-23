@@ -18,7 +18,7 @@
 
 .nav { display: flex; gap: clamp(16px, 2.4vw, 32px); }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; }
-.nav a[aria-current='page'], .mnav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; }
+.nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.4em; }
 
 .mb .vis, .lgb .vis { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; }
 .lgb .vis { gap: 6px; padding: 0 12px; font-size: 15px; letter-spacing: 0.02em; }
@@ -87,6 +87,7 @@
 .sh h2 { font: 500 18px/1.2 var(--font-text); }
 .mnav { display: grid; padding: 4px 0 12px; }
 .mnav a { display: flex; align-items: center; min-height: 52px; padding: 0 8px; border-radius: 16px; font: 400 26px/1.2 var(--font-text); letter-spacing: -0.02em; }
+.mnav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; }
 .mth { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 8px 8px; }
 
 /* The languages: a drop-down under its button. */

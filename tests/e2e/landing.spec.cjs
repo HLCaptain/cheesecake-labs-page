@@ -183,6 +183,7 @@ test.describe('with reduced motion', () => {
     await open(page)
     await dial(page).focus()
     await page.keyboard.press('Home')
+    await page.evaluate(() => new Promise(requestAnimationFrame)) // drawn in the next frame, whole
     expect(await names(page)).toEqual(['MindShift'])
     await page.getByRole('link', { name: 'Open app page, MindShift' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'MindShift' })).toBeFocused()

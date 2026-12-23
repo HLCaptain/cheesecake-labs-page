@@ -7,21 +7,20 @@ import Icon from './Icon'
 import ThemeControl from './ThemeControl'
 
 /** The menu on a phone: a bottom sheet that comes on the 380 spring and leaves on 800, without a bounce. */
-export default function MenuSheet() {
+export default function MenuSheet({ open, onClosed }: { open: boolean; onClosed: () => void }) {
   const { pathname } = useLocation()
   const dialog = useRef<HTMLDialogElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const scrim = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
   // How far it is up, 0 to 1. The scrim reads the same value.
   const [spring] = useState(() => new Spring(0, (x) => {
     if (sheet.current) sheet.current.style.transform = `translateY(${((1 - x) * 100).toFixed(2)}%)`
     if (scrim.current) scrim.current.style.opacity = (0.32 * Math.min(Math.max(x, 0), 1)).toFixed(3)
   }))
 
-  const show = () => {
+  useLayoutEffect(() => {
+    if (!open) return
     dialog.current!.showModal()
-    setOpen(true)
     if (reducedMotion()) {
       spring.set(1)
       fade(dialog.current!, 0, 1)
@@ -29,7 +28,7 @@ export default function MenuSheet() {
       spring.set(0)
       spring.to(1, 380, 2e-3)
     }
-  }
+  }, [open, spring])
   const close = () => {
     const end = () => dialog.current?.close()
     if (reducedMotion()) fade(dialog.current!, 1, 0, end)
@@ -37,7 +36,7 @@ export default function MenuSheet() {
   }
   const closed = () => {
     spring.set(0)
-    setOpen(false)
+    onClosed()
   }
 
   // A link in the menu: the sheet is gone in the first picture of the next page.
@@ -50,35 +49,30 @@ export default function MenuSheet() {
   }
 
   return (
-    <>
-      <button type="button" className="press mb" aria-haspopup="dialog" aria-expanded={open} aria-label="Menu" onClick={show}>
-        <span className="vis"><span>Menu</span><Icon name="menu" /></span>
-      </button>
-      <dialog
-        ref={dialog}
-        className="menu"
-        aria-label="Menu"
-        onClick={pressed}
-        onCancel={(event) => {
-          event.preventDefault()
-          close()
-        }}
-        onClose={closed}
-      >
-        <div ref={scrim} className="scrim" />
-        <div ref={sheet} className="sheet">
-          <div className="sh">
-            <h2>Menu</h2>
-            <button type="button" className="press ib" aria-label="Close the menu" onClick={close}><span className="vis"><Icon name="close" /></span></button>
-          </div>
-          <nav className="mnav" aria-label="Sections">
-            <NavLink to="/" end>Home</NavLink>
-            <NavLink to="/apps">Apps</NavLink>
-            <NavLink to="/contact">Contact</NavLink>
-          </nav>
-          <div className="mth"><span>Theme</span><ThemeControl words /></div>
+    <dialog
+      ref={dialog}
+      className="menu"
+      aria-label="Menu"
+      onClick={pressed}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+      onClose={closed}
+    >
+      <div ref={scrim} className="scrim" />
+      <div ref={sheet} className="sheet">
+        <div className="sh">
+          <h2>Menu</h2>
+          <button type="button" className="press ib" aria-label="Close the menu" onClick={close}><span className="vis"><Icon name="close" /></span></button>
         </div>
-      </dialog>
-    </>
+        <nav className="mnav" aria-label="Sections">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/apps">Apps</NavLink>
+          <NavLink to="/contact">Contact</NavLink>
+        </nav>
+        <div className="mth"><span>Theme</span><ThemeControl words /></div>
+      </div>
+    </dialog>
   )
 }

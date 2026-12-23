@@ -8,16 +8,18 @@ import { apps } from './apps/apps'
 export type Theme = 'light' | 'dark'
 export type Lab = [number, number, number]
 
-/** OKLab to linear sRGB (Ottosson). */
-export const linear = ([L, a, b]: Lab): Lab => {
+/** OKLab to linear sRGB (Ottosson). The fields call this and `mix` for every pixel, so both can write into a colour that is there already. */
+export const linear = (color: Lab, into: Lab = [0, 0, 0]): Lab => {
+  const L = color[0]
+  const a = color[1]
+  const b = color[2]
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
-  return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ]
+  into[0] = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
+  into[1] = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
+  into[2] = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  return into
 }
 
 const gamma = Uint8ClampedArray.from({ length: 4097 }, (_, i) => {
@@ -131,7 +133,12 @@ export const smooth = (x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-export const mix = (a: Lab, b: Lab, t: number): Lab => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+export const mix = (a: Lab, b: Lab, t: number, into: Lab = [0, 0, 0]): Lab => {
+  into[0] = a[0] + (b[0] - a[0]) * t
+  into[1] = a[1] + (b[1] - a[1]) * t
+  into[2] = a[2] + (b[2] - a[2]) * t
+  return into
+}
 
 /** A palette colour at a position of the dial, between two stops. */
 export function toneAt(theme: Theme, tone: Tone, position: number) {

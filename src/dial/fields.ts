@@ -3,6 +3,7 @@ import { grainAlpha, greys, linear, mix, palettes, seamLight, smooth, toByte, ty
 /**
  * The two fields of colour. Each is computed on a small grid and stretched by the browser: a
  * gradient this soft keeps its look at 56 to 96 columns, and a frame stays a few thousand pixels.
+ * Both run for every frame of a turn: plain loops, and no new array or function per pixel.
  */
 class Grid {
   cols = 0
@@ -10,6 +11,7 @@ class Grid {
   private canvas: HTMLCanvasElement
   private context: CanvasRenderingContext2D | null
   private image: ImageData | null = null
+  private at = 0
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
@@ -23,19 +25,20 @@ class Grid {
     this.image = this.context.createImageData(cols, rows)
   }
 
-  paint(colorAt: (x: number, row: number) => Lab, startRow?: (row: number) => void) {
-    if (!this.context || !this.image) return
+  /** The next pixel, row by row. */
+  put(color: Lab) {
+    if (!this.image) return
     const { data } = this.image
-    let at = 0
-    for (let row = 0; row < this.rows; row++) {
-      startRow?.(row)
-      for (let col = 0; col < this.cols; col++) {
-        const color = linear(colorAt((col + 0.5) / this.cols, row))
-        for (const channel of color) data[at++] = toByte(channel)
-        data[at++] = 255
-      }
-    }
-    this.context.putImageData(this.image, 0, 0)
+    linear(color, color)
+    data[this.at++] = toByte(color[0])
+    data[this.at++] = toByte(color[1])
+    data[this.at++] = toByte(color[2])
+    data[this.at++] = 255
+  }
+
+  show() {
+    this.at = 0
+    if (this.image) this.context?.putImageData(this.image, 0, 0)
   }
 }
 
@@ -82,9 +85,11 @@ export class StageField {
     this.aspect = [width / longer, lit / longer]
   }
 
-  private sample({ base, lights }: Palette, x: number, y: number, skip = -1): Lab {
+  private sample({ base, lights }: Palette, x: number, y: number, into: Lab, skip = -1) {
     let weight = 1
-    let [L, a, b] = base
+    let L = base[0]
+    let a = base[1]
+    let b = base[2]
     for (let j = 0; j < 4; j++) {
       if (j === skip) continue
       const light = lights[j]
@@ -96,7 +101,9 @@ export class StageField {
       a += g * light.color[1]
       b += g * light.color[2]
     }
-    return [L / weight, a / weight, b / weight]
+    into[0] = L / weight
+    into[1] = a / weight
+    into[2] = b / weight
   }
 
   private drift(palette: Palette, clock: number, place: (homeX: number) => number, size = 1) {
@@ -115,55 +122,69 @@ export class StageField {
     const last = Math.min(stop + 1, stops - 2)
     for (let k = first; k <= last + 1; k++) this.drift(all[k], clock, (x) => x - (position - k) * parallax)
     const fronts = Array.from({ length: last - first + 1 }, (_, m) => front(first + m))
-    const thin = Math.max(0.022, 2.2 / this.grid.cols)
+    const { cols, rows } = this.grid
+    const thin = Math.max(0.022, 2.2 / cols)
     const turning = 0.24 * Math.min(1, Math.abs(held - Math.round(held)) * 12)
-    let y = 0
-    let lean = 0
-    this.grid.paint(
-      (x) => {
+    const beyond: Lab = [0, 0, 0]
+    const color: Lab = [0, 0, 0]
+    for (let row = 0; row < rows; row++) {
+      const part = (row + 0.5) / rows
+      const y = (part * this.height) / this.lit
+      const lean = ((part * this.height - pivot) * slope) / this.width
+      for (let col = 0; col < cols; col++) {
+        const x = (col + 0.5) / cols
         const across = x + lean
         let at = first // which app this pixel shows, as a number between two apps
         let seam = 0
-        for (const f of fronts) {
-          const e = across - f
+        for (let m = 0; m < fronts.length; m++) {
+          const e = across - fronts[m]
           at += e <= -blend / 2 ? 0 : e >= blend / 2 ? 1 : smooth(0.5 + e / blend)
           if (e > -0.1 && e < 0.1) seam += Math.exp((-e * e) / (thin * thin))
         }
         const k = Math.min(Math.floor(at), stops - 2)
         const f = at - k
-        const color = f <= 0 ? this.sample(all[k], x, y) : f >= 1 ? this.sample(all[k + 1], x, y) : mix(this.sample(all[k], x, y), this.sample(all[k + 1], x, y), f)
-        if (seam <= 0.01 || !turning) return color
-        const g = turning * Math.min(seam, 1) // the front itself: a thin line of light
-        return [color[0] + (seamLight[theme] - color[0]) * g, color[1] * (1 - g * 0.6), color[2] * (1 - g * 0.6)]
-      },
-      (row) => {
-        const part = (row + 0.5) / this.grid.rows
-        y = (part * this.height) / this.lit
-        lean = ((part * this.height - pivot) * slope) / this.width
-      },
-    )
+        this.sample(all[f < 1 ? k : k + 1], x, y, color)
+        if (f > 0 && f < 1) {
+          this.sample(all[k + 1], x, y, beyond)
+          mix(color, beyond, f, color)
+        }
+        if (seam > 0.01) {
+          const g = turning * Math.min(seam, 1) // the front itself: a thin line of light
+          color[0] += (seamLight[theme] - color[0]) * g
+          color[1] *= 1 - g * 0.6
+          color[2] *= 1 - g * 0.6
+        }
+        this.grid.put(color)
+      }
+    }
+    this.grid.show()
   }
 
   /** Behind the head of a page that belongs to no app: every app's light, oldest on the left. Grey where there is no page. */
   drawBand(theme: Theme, clock: number, shift: number, grey = false) {
     const all = grey ? [greys[theme]] : palettes[theme].slice(0, -1)
     const count = all.length
+    const { cols, rows } = this.grid
     all.forEach((palette, k) => this.drift(palette, clock, (x) => (grey ? x : (k + 0.5) / count + shift + ((x - 0.6) * 1.3) / count), grey ? 1 : 0.62))
-    let y = 0
-    let lean = 0
-    this.grid.paint(
-      (x) => {
+    const beyond: Lab = [0, 0, 0]
+    const color: Lab = [0, 0, 0]
+    for (let row = 0; row < rows; row++) {
+      const y = (row + 0.5) / rows
+      const lean = ((y * this.height - 300) * slope) / this.width
+      for (let col = 0; col < cols; col++) {
+        const x = (col + 0.5) / cols
         let at = 0
         for (let k = 1; k < count; k++) at += smooth(0.5 + (x + lean - k / count - shift) / 0.3)
         const k = Math.min(Math.floor(at), Math.max(count - 2, 0))
-        const color = this.sample(all[k], x, y, 2)
-        return at > k ? mix(color, this.sample(all[k + 1], x, y, 2), at - k) : color
-      },
-      (row) => {
-        y = (row + 0.5) / this.grid.rows
-        lean = ((y * this.height - 300) * slope) / this.width
-      },
-    )
+        this.sample(all[k], x, y, color, 2)
+        if (at > k) {
+          this.sample(all[k + 1], x, y, beyond, 2)
+          mix(color, beyond, at - k, color)
+        }
+        this.grid.put(color)
+      }
+    }
+    this.grid.show()
   }
 }
 
@@ -177,6 +198,7 @@ export const underlap = 160
 export class TopField {
   private grid: Grid
   private wide = false
+  private height = 1
   private reach = 1
   private aspect = [1, 1]
 
@@ -186,6 +208,7 @@ export class TopField {
 
   size(width: number, height: number) {
     this.wide = width >= 900
+    this.height = height
     this.reach = (height + underlap) / height
     const cols = this.wide ? 48 : 28
     this.grid.size(cols, between(Math.round((cols * (height + underlap)) / width), 16, 120))
@@ -193,9 +216,9 @@ export class TopField {
     this.aspect = [width / longer, height / longer]
   }
 
-  /** `scrolled` is how much of the statement has left the screen, 0 to 1. */
-  draw(theme: Theme, held: number, clock: number, scrolled: number) {
+  draw(theme: Theme, held: number, clock: number, scrollTop: number) {
     const { wide, aspect } = this
+    const scrolled = between(scrollTop / this.height, 0, 1) // how much of the statement has left the screen
     const all = palettes[theme]
     const stop = Math.min(Math.floor(held), all.length - 2)
     const [from, to, f] = [all[stop], all[stop + 1], smooth(held - stop)]
@@ -210,21 +233,25 @@ export class TopField {
     const y2 = 0.44 + 0.04 * Math.sin(clock * 0.19 + 2)
     const q2 = 1 / (wide ? 0.38 : 0.2) ** 2
     const height = 0.14 + 0.5 * scrolled
-    let y = 0
-    let g3 = 0
-    this.grid.paint(
-      (x) => {
-        const near = (cx: number, cy: number) => ((x - cx) * aspect[0]) ** 2 + ((y - cy) * aspect[1]) ** 2
-        const g1 = 1.3 * Math.exp(-near(x1, y1) * q1)
-        const g2 = (wide ? 2.6 : 1.8) * Math.exp(-near(x2, y2) * q2)
-        const channel = (i: 0 | 1 | 2) => (ground[i] + g1 * behind[i] + g2 * beside[i] + g3 * rising[i]) / (1 + g1 + g2 + g3)
-        return [channel(0), channel(1), channel(2)]
-      },
-      (row) => {
-        y = ((row + 0.5) / this.grid.rows) * this.reach
-        g3 = (1.2 + 3 * scrolled) * smooth((y - 1 + height) / height)
-      },
-    )
+    const [w1, w2] = [1.3, wide ? 2.6 : 1.8]
+    const [scaleX, scaleY] = aspect
+    const { cols, rows } = this.grid
+    const color: Lab = [0, 0, 0]
+    for (let row = 0; row < rows; row++) {
+      const y = ((row + 0.5) / rows) * this.reach
+      const g3 = (1.2 + 3 * scrolled) * smooth((y - 1 + height) / height)
+      for (let col = 0; col < cols; col++) {
+        const x = (col + 0.5) / cols
+        const g1 = w1 * Math.exp(-(((x - x1) * scaleX) ** 2 + ((y - y1) * scaleY) ** 2) * q1)
+        const g2 = w2 * Math.exp(-(((x - x2) * scaleX) ** 2 + ((y - y2) * scaleY) ** 2) * q2)
+        const weight = 1 + g1 + g2 + g3
+        color[0] = (ground[0] + g1 * behind[0] + g2 * beside[0] + g3 * rising[0]) / weight
+        color[1] = (ground[1] + g1 * behind[1] + g2 * beside[1] + g3 * rising[1]) / weight
+        color[2] = (ground[2] + g1 * behind[2] + g2 * beside[2] + g3 * rising[2]) / weight
+        this.grid.put(color)
+      }
+    }
+    this.grid.show()
   }
 }
 

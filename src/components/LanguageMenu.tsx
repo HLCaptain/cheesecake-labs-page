@@ -10,7 +10,7 @@ export default function LanguageMenu() {
   return (
     <>
       <button type="button" className="press lgb" popoverTarget="languages" aria-label={`Language: ${languages.find(({ code }) => code === now)?.name}`}>
-        <span className="vis"><Icon name="globe" weight={1.6} /><span>{now.toUpperCase()}</span></span>
+        <span className="vis"><Icon name="globe" size={20} weight={1.6} /><span>{now.toUpperCase()}</span></span>
       </button>
       <nav id="languages" popover="auto" className="langs" aria-label="Language">
         {languages.map(({ code, name, href }) => (

@@ -13,7 +13,7 @@ export default function ThemeControl({ words = false }: { words?: boolean }) {
       {choices.map(([value, label]) => (
         <label key={value} className={words ? 'press chip' : 'press'} title={words ? undefined : label}>
           <input className="choice" type="radio" name={name} value={value} aria-label={label} checked={chosen === value} onChange={() => setTheme(value)} />
-          <span className="vis">{words ? label : <Icon name={value} weight={1.8} />}</span>
+          <span className="vis">{words ? label : <Icon name={value} size={20} weight={1.8} />}</span>
         </label>
       ))}
     </div>

@@ -292,7 +292,7 @@ export function startTravel(show: (location: Location) => void) {
   // A reload finds the place in history.state: nothing written there while the page goes away is kept.
   const keep = () => history.replaceState({ ...entry, ...remember() }, '')
   addEventListener('scrollend', keep, { signal })
-  const stopKeeping = onChosen(keep)
+  const stopKeeping = onChosen(() => setTimeout(keep)) // after the frame, where reading the scroll place costs nothing
   // The link behind a navigation: Back gives it the focus again, and a row grows into its page.
   addEventListener('click', (event) => {
     pressed = (event.target as Element).closest('a')

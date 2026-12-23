@@ -19,6 +19,11 @@ const between = (x: number, low: number, high: number) => Math.min(Math.max(x, l
 const give = (x: number) => 0.3 * (1 - 1 / (x * 1.8 + 1))
 const ungive = (x: number) => (1 / (1 - Math.min(x, 0.29) / 0.3) - 1) / 1.8
 
+/** The browser's own bars. In a task of its own: read inside a frame, the colour would cost that frame a second pass of styles. */
+const tintBrowser = () => setTimeout(() => {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor)
+})
+
 /** The page's colours: an app's tint, or without one the studio's own (src/tokens.css). */
 function tintPage(stop: number | null) {
   const { style } = document.documentElement
@@ -26,7 +31,7 @@ function tintPage(stop: number | null) {
     if (stop === null) style.removeProperty(name)
     else style.setProperty(name, value)
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor)
+  tintBrowser()
 }
 
 /**
@@ -242,8 +247,9 @@ export class Dial {
   // ---- Drawing
 
   invalidate = () => {
-    paintSoon(this.render)
+    // The statement first: it reads the scroll place, which would cost a layout after the stage's writes.
     if (this.landing) paintSoon(this.renderTop)
+    paintSoon(this.render)
   }
 
   private render = (now: number) => {
@@ -351,8 +357,7 @@ export class Dial {
     this.clock.topNow = now
     if (this.drifting) this.clock.top += passed / 1000
     if (!this.topInView) return
-    const scrolled = reducedMotion() ? 0 : between(scrollY / this.statement.top.offsetHeight, 0, 1)
-    this.topField?.draw(theme(), between(this.p, 0, this.last), this.clock.top, scrolled)
+    this.topField?.draw(theme(), between(this.p, 0, this.last), this.clock.top, reducedMotion() ? 0 : scrollY)
   }
 
   private setCurrent(stop: number) {
@@ -487,7 +492,7 @@ export class Dial {
         this.drawn = { ...this.drawn, p: NaN, colour: NaN }
         this.render(performance.now())
         this.renderTop(performance.now())
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor)
+        tintBrowser()
       }),
       onReducedMotion(() => {
         this.dip.set(1)
