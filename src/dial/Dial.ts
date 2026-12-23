@@ -10,7 +10,7 @@ import { choose, chosenStop } from './chosen'
 import { stageElements, statementElements, type StageElements, type StatementElements } from './elements'
 import { setGrain, slope, StageField, TopField } from './fields'
 import { Hand } from './hand'
-import { layOut, panelBeside, screenHeight, type Layout } from './layout'
+import { layOut, panelBeside, screenHeight, type Layout, type NameBox } from './layout'
 
 const headerHeight = 56
 const between = (x: number, low: number, high: number) => Math.min(Math.max(x, low), high)
@@ -76,6 +76,7 @@ export class Dial {
   private driftTimer = 0
   private awakeAt = performance.now()
   private onArrival: (() => void) | null = null
+  private fading: Animation | null = null
   private readonly bar = document.querySelector<HTMLElement>('.bar')!
   private readonly edge = document.querySelector<HTMLElement>('.edge')!
   private readonly leaving: (() => void)[] = []
@@ -108,6 +109,7 @@ export class Dial {
   show(view: View, keep = false) {
     this.view = view
     this.onArrival = null
+    this.fading?.cancel()
     if (view.stage === 'app' && !keep) this.place(appIndex(view.app))
     this.meetStatement()
     this.fresh = true
@@ -134,6 +136,7 @@ export class Dial {
       this.drift()
     }, { threshold: [0, 0.01] })
     this.topObserver.observe(statement.field)
+    statement.canvas.addEventListener('contextrestored', this.invalidate)
   }
 
   relayout = () => {
@@ -166,19 +169,52 @@ export class Dial {
     this.field.size(width, height, Math.min(height, Math.max(screen, 600)))
   }
 
-  /** Beside a wide app page's name stands its panel. It reaches past the field into the page, which keeps clear of it (--ov). */
+  /** Whatever an app shows on its field, in either of its places. */
+  private get shown() {
+    return [this.el.hanger, this.el.panel].find((place) => place.hasChildNodes())
+  }
+
+  /** On a wide app page the panel stands beside the name's line. It reaches past the field into the page, which keeps clear of it (--ov, --clear). */
   settlePanel() {
     if (this.view.stage !== 'app') return
-    const { panel, front, stack, stage } = this.el
-    const beside = panel.hasChildNodes() && matchMedia(panelBeside).matches
-    const head = front.getBoundingClientRect()
-    const top = Math.round(stack.getBoundingClientRect().bottom - head.top + 36)
-    panel.style.top = beside ? `${top}px` : ''
-    document.documentElement.style.setProperty('--ov', `${beside ? Math.max(0, Math.round(top + panel.offsetHeight - head.height)) : 0}px`)
+    const { panel, hanger, front, hero, stack, stage } = this.el
+    const { shown } = this
+    const beside = !!shown && matchMedia(panelBeside).matches
+    const top = Math.round(stack.getBoundingClientRect().bottom - front.getBoundingClientRect().top + 36)
+    panel.style.top = beside && shown === panel ? `${top}px` : ''
+    if (shown === hanger) this.hang(this.layout.names[appIndex(this.view.app)], beside)
+    const bottom = !beside ? 0 : shown === panel ? top + panel.offsetHeight : hero.offsetTop + hanger.offsetTop + hanger.offsetHeight
+    const { style } = document.documentElement
+    style.setProperty('--ov', `${Math.max(0, Math.round(bottom - front.offsetHeight))}px`)
+    style.setProperty('--clear', beside ? `${stage.clientWidth - (shown === panel ? panel : hanger).getBoundingClientRect().left}px` : '')
     if (stage.clientHeight === this.layout.height) return
     this.layout.height = stage.clientHeight
     this.sizeField()
     this.invalidate()
+  }
+
+  /** What hangs from the name ends under its last letter, clear of the words beside it, and knows how low that letter's tail reaches. */
+  private hang({ right, size }: NameBox, beside: boolean) {
+    const { hanger, hero } = this.el
+    const { width, pad } = this.layout
+    const least = beside ? hero.querySelector<HTMLElement>('.act')!.offsetWidth + 32 : 0
+    const most = width - 2 * pad - hanger.offsetWidth
+    hanger.style.marginLeft = `${Math.round(between(right - pad - 0.93 * hanger.offsetWidth, Math.min(least, most), most))}px`
+    hanger.style.setProperty('--tail', `${Math.round(0.225 * size)}px`)
+  }
+
+  /** Changes what an app shows on its field; the words under the name glide to where that leaves them. */
+  changePanel(change: () => void) {
+    const words = Array.from(this.el.hero.querySelectorAll<HTMLElement>('.lines, .act, .soon'))
+    const before = words.map((word) => word.offsetTop)
+    change()
+    this.fading?.cancel()
+    this.settlePanel()
+    const easing = getComputedStyle(document.documentElement).getPropertyValue('--spring')
+    words.forEach((word, k) => {
+      const by = before[k] - word.offsetTop
+      if (by) word.animate({ transform: [`translateY(${by}px)`, 'none'] }, { duration: 500, easing })
+    })
   }
 
   // ---- Movement
@@ -202,10 +238,17 @@ export class Dial {
   }
   step = (by: number) => this.go(this.target + by)
 
+  get turning() {
+    return this.turn.v !== 0
+  }
+
   /** Turns to an app's page from another's; `arrived` runs when its name has taken over. */
   turnTo(stop: number, arrived?: () => void) {
     this.onArrival = arrived ?? null
     this.target = stop
+    this.fading?.cancel()
+    // Gone by the time the page changes.
+    if (stop !== this.current) this.fading = this.el.hanger.animate({ opacity: [1, 0] }, { duration: 100, fill: 'forwards' })
     this.turn.to(stop, 380, 5e-4)
   }
 
@@ -428,7 +471,7 @@ export class Dial {
   }
 
   /** What a change of page moves: see src/travel/travel.ts. */
-  parts() {
+  parts(): Record<string, HTMLElement | null> {
     const { el, current } = this
     const inFront = (selector: string) => el.front.querySelector<HTMLElement>(selector)
     return {
@@ -438,7 +481,7 @@ export class Dial {
       line: el.lines[current],
       stores: inFront('.stores'),
       meta: inFront('.meta'),
-      ui: this.view.stage === 'app' && el.panel.hasChildNodes() ? el.panel : null,
+      ui: (this.view.stage === 'app' && this.shown) || null,
     }
   }
 
@@ -471,6 +514,8 @@ export class Dial {
     for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'wheel']) on(window, type, wake)
     on(window, 'scroll', this.scrolled)
     on(document, 'visibilitychange', this.drift)
+    // A phone may take the graphics away in the background and give back empty canvases.
+    on(this.el.canvas, 'contextrestored', this.invalidate)
     on(document.fonts, 'loadingdone', this.relayout)
     // A phone's toolbar that shows or hides changes nothing here.
     let resizing = 0

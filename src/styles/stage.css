@@ -173,18 +173,27 @@
 @media (min-width: 880px) and (max-height: 760px) { .is-land .fg { padding-top: 16px; padding-bottom: 8px; } }
 
 /* ---------- An app's page: its panel ----------
-   The next pages fill .ui (StagePanel). From 1024 px it stands beside the name's line, over the lower
-   part of the field, and the page's first section keeps clear of it (--ov). */
+   A page fills .ui or .hang (StagePanel). From 1024 px .ui stands beside the name's line, over the lower
+   part of the field, and the page's first section keeps clear of it (--ov, --clear). .hang hangs from the
+   name's last letters; on a phone the line follows under it. --tail: how low the last letter's tail reaches. */
 .ui { position: relative; width: min(100%, 400px); margin-top: 40px; }
 .ui:empty { display: none; }
+.hang { position: relative; width: min(100%, 400px); height: clamp(300px, 100svh - 90px, 360px); margin-top: max(-9px, var(--tail, 0px) - 24px); }
+/* Light letters would vanish on the paper: at night it hangs just below the tail. */
+[data-theme='dark'] .hang { margin-top: var(--tail, 0px); }
+.hang > div { height: 100%; }
+.hang:empty { display: none; }
+.hang:not(:empty) + .lines { margin-top: 44px; }
 @media (min-width: 1024px) and (min-aspect-ratio: 10/11) {
   .is-app { z-index: 2; }
   .is-app .hero { padding-top: clamp(8px, 2.4vh, 28px); }
-  .is-app:has(.ui > *) :is(.lines, .act, .soon) { max-width: calc(100% - 400px - clamp(32px, 4vw, 72px)); }
+  .is-app:has(:is(.ui, .hang) > *) :is(.lines, .act, .soon) { max-width: min(100% - 400px - clamp(32px, 4vw, 72px), 960px); }
   .is-app .ui { position: absolute; right: var(--pad); width: 400px; margin-top: 0; }
-  .is-app:has(.ui > *) ~ .vw > .sec:first-child {
+  .is-app .hang { position: absolute; height: clamp(300px, 100svh - 470px, 360px); }
+  .is-app .hang + .lines { margin-top: var(--lg); }
+  .is-app:has(:is(.ui, .hang) > *) ~ .vw > .sec:first-child {
     min-height: calc(var(--ov, 0px) + 24px);
-    padding-right: calc(400px + var(--pad) + clamp(32px, 4vw, 72px));
+    padding-right: calc(var(--clear, 400px) + clamp(32px, 4vw, 72px));
   }
 }
 

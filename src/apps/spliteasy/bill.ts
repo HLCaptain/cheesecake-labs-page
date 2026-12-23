@@ -9,7 +9,7 @@ export interface Dish {
 
 export type Share = 'you' | 'ben' | 'half'
 
-/** The bill on the landing. Dishes and prices are those of SplitEasy's own demo receipt. */
+/** The bill. Dishes and prices are those of SplitEasy's own demo receipt. */
 export const bill: { place: string; dishes: Dish[] } = {
   place: 'Danube Bistro',
   dishes: [

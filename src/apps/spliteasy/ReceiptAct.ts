@@ -26,7 +26,7 @@ float cover(vec4 at, out float bare) {
   float ragged = rough(at.y * .8, seed) * 1.8 + rough(at.y * .19, seed + 9.) * 2.6;
   float cut = at.z + ragged - 3.;
   bare = at.w * smoothstep(-2.6 - rough(at.y * .45, seed + 21.) * 4., -.4, cut);
-  float torn = mix(1., 1. - smoothstep(-.6, .6, cut), step(.01, at.w));
+  float torn = mix(1., 1. - smoothstep(-.6, .6, cut), smoothstep(0., .3, at.w));
   float teeth = abs(fract(at.x / 9.) - .5) * 7.;
   float lower = smoothstep(-.6, .6, sheet.y - teeth - at.y);
   float sides = smoothstep(0., 1.1, at.x) * smoothstep(0., 1.1, sheet.x - at.x);
@@ -62,7 +62,7 @@ export interface Hooks {
   changed(state: Snapshot): void
   /** Every frame: where the grip belongs, how hard the paper is being pulled, and where. */
   moved(grip: { x: number; y: number; shown: boolean }, tension: number, seam: number, dt: number): void
-  /** The paper came off the title. */
+  /** The paper came off the name. */
   parted(): void
 }
 
@@ -88,10 +88,8 @@ export class ReceiptAct implements Act {
   /** The thumb is gone, but the paper has not reached the place where it let go. */
   private leaving = false
   private done = false
-  private progress = 0
   private tension = 0
-  private showGrip = true
-  /** 0: still inside the title. 1: printed all the way out. */
+  /** 0: still inside the name. 1: printed all the way out. */
   private fed = 1
   calm = false
 
@@ -133,10 +131,6 @@ export class ReceiptAct implements Act {
 
   recolor() {
     this.paper.recolor(this.scene.canvas)
-  }
-
-  field() {
-    return { parted: Math.min(1, this.progress * 6), seam: this.left + this.tear.at(this.tear.height * 0.5), tip: this.top + this.tear.tip }
   }
 
   get lines() {
@@ -185,7 +179,7 @@ export class ReceiptAct implements Act {
   }
 
   /** Puts the two halves back together. */
-  mend(then?: () => void) {
+  mend() {
     this.hand = null
     this.tear.join()
     this.motion = (dt) => {
@@ -197,33 +191,27 @@ export class ReceiptAct implements Act {
       if (this.tear.tip < start - 0.5) return true
       this.done = false
       this.tell()
-      then?.()
       return false
     }
     this.scene.wake()
   }
 
-  /** Tears along a course: for each moment 0..1, how far up and how far across. */
-  play(seconds: number, course: (k: number) => number, after?: () => void) {
+  /** Tears up to height `end` along a course: for how much of the sheet is torn, 0..1, how far across. */
+  play(seconds: number, course: (k: number) => number, end = this.place.first) {
     this.hand = null
     const from = this.tear.tip
     let k = 0
-    const end = this.place.first
     this.motion = (dt) => {
       k = Math.min(1, k + dt / seconds)
       const eased = k * k * (3 - 2 * k)
       const v = from + (end - from) * eased
       this.to(v, course(1 - v / this.tear.start) * this.tear.width, dt)
-      if (this.done) {
-        const last = this.motion!
-        this.motion = (more) => last(more) || (after?.(), false)
-      }
-      return true
+      return k < 1
     }
     this.scene.wake()
   }
 
-  /** Prints the receipt out of the title, line by line. */
+  /** Prints the receipt out of the name, line by line. */
   feed(seconds: number, then: () => void) {
     this.fed = 0
     let k = 0
@@ -236,7 +224,7 @@ export class ReceiptAct implements Act {
       if (k < 1) return true
       this.fed = 1
       then()
-      return true
+      return false
     }
     this.scene.wake()
   }
@@ -271,7 +259,7 @@ export class ReceiptAct implements Act {
       seconds -= dt
       if (seconds > 0) return true
       then()
-      return this.motion !== null
+      return false
     }
     this.scene.wake()
   }
@@ -299,10 +287,6 @@ export class ReceiptAct implements Act {
     this.scene.wake()
   }
 
-  grip(shown: boolean) {
-    this.showGrip = shown
-  }
-
   step(dt: number, time: number) {
     const before = this.tear.tip
     let acting = false
@@ -319,19 +303,16 @@ export class ReceiptAct implements Act {
     }
     const speed = Math.abs(this.tear.tip - before) / Math.max(dt, 0.001)
     this.tension += (Math.min(1, speed / 700) * (this.done ? 0 : 1) - this.tension) * Math.min(1, dt * 10)
-    const goal = this.done && this.tear.loose ? 1 : Math.min(0.75, 0.05 + (1 - this.tear.tip / this.tear.start) * 0.75)
-    const change = (goal - this.progress) * (this.calm ? 1 : Math.min(1, dt * 3.2))
-    this.progress += change
     const swinging = this.tear.step(dt, time, this.calm)
     const printing = this.paper.step(dt, this.calm)
     const tipX = this.tear.tipX
     this.hooks.moved(
-      { x: this.left + tipX, y: this.top + this.tear.tip + gripBelow, shown: this.showGrip && this.fed === 1 && !this.done },
+      { x: this.left + tipX, y: this.top + this.tear.tip + gripBelow, shown: this.fed === 1 && !this.done },
       this.tension,
       this.left + tipX,
       dt,
     )
-    return acting || swinging || printing || Math.abs(change) > 0.0008
+    return acting || swinging || printing
   }
 
   prepare() {
@@ -353,7 +334,7 @@ export class ReceiptAct implements Act {
     const { gl } = this.scene
     if (this.fed < 1) {
       gl.enable(gl.SCISSOR_TEST)
-      gl.scissor(0, 0, this.scene.canvas.width, Math.max(0, height - Math.round((this.top + 6) * scale)))
+      gl.scissor(0, 0, this.scene.canvas.width, Math.max(0, height - Math.round(this.top * scale)))
     }
     const shader = this.programs[which]
     shader.use()

@@ -132,11 +132,6 @@ export class Tear {
     return this.strips.some((strip) => Math.abs(strip.x) + Math.abs(strip.y) > 2)
   }
 
-  /** How far one strip has moved outward and down, for whatever hangs on it. */
-  get spread() {
-    return Math.abs(this.strips[0].x) + Math.abs(this.strips[1].x)
-  }
-
   /** Physics for `dt` seconds. Returns true while anything still visibly moves. */
   step(dt: number, time: number, calm: boolean) {
     const torn = 1 - this.tip / this.height

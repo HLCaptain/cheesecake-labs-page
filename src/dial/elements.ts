@@ -26,6 +26,7 @@ export function stageElements(stage: HTMLElement) {
     present: one('.st.now b'),
     seam: one('.seam'),
     panel: one('.ui'),
+    hanger: one('.hang'),
   }
 }
 export type StageElements = ReturnType<typeof stageElements>

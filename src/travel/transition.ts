@@ -21,6 +21,9 @@ export function transition(kinds: string[], update: () => void) {
   return started
 }
 
+/** Resolves when no change of page is playing. */
+export const still = async () => void (await playing?.finished.catch(() => {}))
+
 export const canTransition = () => 'startViewTransition' in document
 
 /** A change of the whole page in place, such as the theme. */

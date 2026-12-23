@@ -1,6 +1,7 @@
 const paths = {
   left: 'M14.5 5.5 8 12l6.5 6.5',
   right: 'M9.5 5.5 16 12l-6.5 6.5',
+  mend: 'M5 9h9.5a5 5 0 0 1 0 10H8M5 9l4-4M5 9l4 4',
   sideways: 'M9 7 4 12l5 5M15 7l5 5-5 5',
   menu: 'M4 7h16M4 12h16M4 17h16',
   close: 'M6.5 6.5l11 11m0-11-11 11',

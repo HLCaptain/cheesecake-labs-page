@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AppIcon, { Lamp } from '../apps/AppIcon'
 import { appIndex, apps, type StudioApp } from '../apps/apps'
@@ -22,7 +22,7 @@ function Name({ name, words, stop }: { name: string; words: string[]; stop: numb
   return (
     <div className={first('ly', stop)}>
       <div className="nm">
-        <span className="nmv one">{kern(name)}<i className="bl" /></span>
+        <span className="nmv one">{words.map((word, k) => <Fragment key={word}>{k > 0 && name.includes(' ') && ' '}<span className="wo">{kern(word)}</span></Fragment>)}<i className="bl" /></span>
         <span className="nmv two">
           {words.map((word, k) => <span key={word} className="w">{kern(word)}{k === words.length - 1 && <i className="bl" />}</span>)}
         </span>
@@ -136,6 +136,7 @@ export default function Stage() {
           <div className="dip" aria-hidden="true">
             <div className="stack">{names.map(({ id, name, words }, k) => <Name key={id} name={name} words={words} stop={k} />)}</div>
           </div>
+          <div className="hang" />
           <div className="lines">
             {names.map(({ id, job, line }, k) => (
               <p key={id} className={first('ln', k)}>

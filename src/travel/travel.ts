@@ -197,8 +197,7 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
     dial.view = toView
     dial.turnTo(stop, () => {
       if (mine !== turn) return
-      showPage(toLocation(to))
-      dial.settlePanel()
+      dial.changePanel(() => showPage(toLocation(to)))
       if (dial.el.panel.hasChildNodes()) morphIn(dial.el.panel)
       fade(document.querySelector('.vw')!, 0, 1)
     })

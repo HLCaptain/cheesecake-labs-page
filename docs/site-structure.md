@@ -7,6 +7,9 @@ One shell for every page: `Header`, the stage, the page itself, `Footer` (`src/A
 | Path | Holds |
 |---|---|
 | `src/apps/apps.ts` | The apps: id, name, words, lines, kind, hue, date, web address. The dates are sample data. |
+| `src/apps/panels.tsx` | The small working piece of its main screen that each app shows on its field. |
+| `src/apps/spliteasy/`, `src/stage/` | SplitEasy's receipt, torn by hand: the paper, the tear, the bill, and the canvas they are drawn on. |
+| `src/content/abilities.ts` | What each app does, in three steps. |
 | `src/apps/weeks.ts` | The weeks from those dates, counted in UTC. `useWeeks()` gives them for the visitor's own date. |
 | `src/content/documents.ts` | The documents and their addresses. |
 | `src/palette.ts` | The colour tokens of the apps: lightness and chroma per theme, one hue per app. `dotOf(stop)` and `tintOf(stop)` give CSS values for both themes. |
@@ -25,7 +28,7 @@ A *stop* is a place on the dial: an app's index in `apps`, or `apps.length` for 
 2. Add a `<Route>` in `src/App.tsx`. The page renders inside `<main>`, under the stage, so it has no `<main>`, header or footer of its own.
 3. Give it one `h1` with `tabIndex={-1}`: it takes the focus on arrival. `PageHead` and the stage's app head have one.
 
-Adding an app is one entry in `apps.ts` and one picture, `public/icons/<id>.svg` (a square tile without rounded corners; the page rounds it, and the browser tab uses the same file).
+Adding an app is one entry in `apps.ts`, its steps in `abilities.ts`, its panel in `panels.tsx`, and one picture, `public/icons/<id>.svg` (a square tile without rounded corners; the page rounds it, and the browser tab uses the same file).
 
 An app's page (`src/pages/AppPage.tsx`) holds what stands under the head. `<StagePanel label>` puts something on the app's field: beside the line from 1024 px, under it on a phone. The first `.sec` of the page keeps clear of it.
 
@@ -37,7 +40,7 @@ Use a plain `<Link>`. `src/travel/` is the router's navigator in both builds: it
 |---|---|
 | A row of apps to that app, and back | The row's icon grows into the field, its name and line into the head (`vt-row`) |
 | The dial to the app it shows, and back | Field, name, line, links and arrows (`vt-dial`) |
-| One app to another | The dial itself turns, and the page changes half-way |
+| One app to another | The dial itself turns, and the page changes half-way; the line and links glide where the next panel leaves them |
 | Any other two pages with a field in sight | The field changes shape, the words cross-fade (`vt-field`) |
 | Everything else, and a change of theme | A dissolve (`vt-fade`) |
 | Reduced motion | A dissolve of 150 ms (`vt-reduced`) |
@@ -69,4 +72,9 @@ Use a plain `<Link>`. `src/travel/` is the router's navigator in both builds: it
 
 The colours to write with are `--ink`, `--acc`, `--paper`, `--mute`, `--hair` and `--wash`. They follow the app and the theme.
 
-`src/apps/spliteasy/` and `src/stage/` hold the receipt you can tear. No page shows it at the moment; its tests in `tests/e2e/act.spec.cjs` wait for it.
+## The receipt on `/spliteasy`
+
+- `ReceiptStage.tsx` waits until the change of page has ended, then loads the drawing code. It takes the canvas away when the page goes.
+- The canvas is transparent: the page's own field shows around the paper. It draws only while something moves, and stops when the paper has been still for a while.
+- Untouched it prints out of the name, tears a little by itself once, and waits. Only the grip takes a vertical drag; everywhere else the page scrolls.
+- Reduced motion shows the finished shares. Without WebGL 2 the same receipt stands there as text.

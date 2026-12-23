@@ -19,11 +19,11 @@ interface Parts {
   lost(): void
 }
 
-/** How the act tears by itself: straight, over to you, back, over to Ben, straight. */
+/** How the act tears by itself: straight, then over to you, then back. */
 const showing = (k: number) => 0.5 + Math.sin(Math.max(0, k - 0.02) * 6.6) * 0.27 * (1 - 0.1 * k)
 const straight = (k: number) => 0.5 + Math.sin(k * 9) * 0.02
 
-/** Wires the act to the page: canvas, grip, title, keyboard, and what it does untouched. */
+/** Wires the act to the page: canvas, grip, the name it hangs from, keyboard, and what it does untouched. */
 export function createReceipt({ backdrop, slot, grip, pegs, changed, lost }: Parts): ReceiptControl {
   const scene = new Scene(backdrop, lost)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -38,6 +38,8 @@ export function createReceipt({ backdrop, slot, grip, pegs, changed, lost }: Par
   let split = 0
   const words = pegs.map((element) => ({ element, y: 0, speed: 0, turn: 0, turnSpeed: 0, middle: 0, width: 1 }))
   let settled = true
+  // Only a box can move by itself.
+  for (const { element } of words) if (getComputedStyle(element).display === 'inline') element.style.display = 'inline-block'
 
   const act = new ReceiptAct(scene, slot, {
     changed: (state) => {
@@ -99,23 +101,30 @@ export function createReceipt({ backdrop, slot, grip, pegs, changed, lost }: Par
   sizes.observe(slot)
 
   let untouched = true
-  const ready = () => {
-    act.grip(true)
-    scene.wake()
+  let printed = false
+  let seen = false
+  /** Untouched, the act tears a little by itself, once, and waits for the visitor. */
+  const perform = () => {
+    if (!untouched || !printed || !seen) return
+    untouched = false
+    act.pause(0.35, () => act.play(1.8, showing, act.lines[2] - 12))
   }
-  if (reduced.matches) {
-    act.still()
-  } else {
-    // Untouched, the act performs once to its end, rests on the two sums, and mends itself for the visitor.
-    act.grip(true)
-    act.feed(1.1, () => act.pause(0.35, () => act.play(2.8, showing, () => act.pause(2.6, () => act.mend(ready)))))
+  const sight = new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting
+    perform()
+  }, { threshold: 0.5 })
+  if (reduced.matches) act.still()
+  else {
+    act.feed(1.1, () => {
+      printed = true
+      perform()
+    })
+    sight.observe(slot)
   }
 
   const take = () => {
-    if (!untouched) return
     untouched = false
     act.halt()
-    act.grip(true)
   }
 
   return {
@@ -172,12 +181,12 @@ export function createReceipt({ backdrop, slot, grip, pegs, changed, lost }: Par
       take()
       lean = 0.5
       refocus = document.activeElement?.matches('[data-again]') ?? false
-      act.grip(true)
       act.mend()
     },
     dispose() {
       sizes.disconnect()
-      for (const word of words) word.element.style.transform = ''
+      sight.disconnect()
+      for (const word of words) word.element.style.transform = word.element.style.display = ''
       scene.dispose()
     },
   }

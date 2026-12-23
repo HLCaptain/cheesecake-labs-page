@@ -3,8 +3,6 @@
  * apart from the page's own --ink and --paper. Paper.ts and src/stage/Scene.ts read them.
  */
 :root {
-  --bill-ground: #eefaf4;
-  --bill-type: #0c2a22;
   --bill-grip: #0c2a22;
   --bill-grip-type: #d8fbec;
   --bill-lift: 0 1px 2px rgb(12 42 34 / 0.12), 0 8px 24px rgb(12 42 34 / 0.16);
@@ -13,13 +11,7 @@
   --bill-ink: #16211d;
   --bill-ink-soft: #56625d;
 
-  /* The two people sharing the bill: your side of the page and Ben's. */
-  --bill-you: #5fdcb6;
-  --bill-you-light: #bdf4de;
-  --bill-you-glow: #a4dcff;
-  --bill-ben: #ffa489;
-  --bill-ben-light: #ffdca4;
-  --bill-ben-glow: #dfc9ff;
+  /* The two people sharing the bill: you on the left, Ben on the right. */
   --bill-you-mark: #a5ecd0;
   --bill-ben-mark: #ffc4b0;
   --bill-shadow: #0f3b34;
@@ -27,31 +19,26 @@
 }
 
 [data-theme='dark'] {
-  --bill-ground: #0a2f33;
-  --bill-type: #e6fbf2;
   --bill-grip: #0b3a3a;
   --bill-lift: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.28);
 
   --bill-paper: #efece4;
-  --bill-you: #0a4f4e;
-  --bill-you-light: #127a69;
-  --bill-you-glow: #1c5a8c;
-  --bill-ben: #57295a;
-  --bill-ben-light: #a0505a;
-  --bill-ben-glow: #45389a;
   --bill-shadow: #041a16;
   --bill-shadow-strength: 0.5;
 }
 
-.act-slot {
-  position: relative;
-  z-index: 1;
-  /* The receipt starts behind the feet of the letters it hangs from. */
-  margin: -0.55rem var(--pad) 2.25rem;
+/* The receipt's place under the letters. Its strips open and its shadow falls past it, over the page's margins on a phone. */
+.act-slot { height: 100%; }
+.act-air {
+  --room: 60px;
+  position: absolute;
+  inset: -24px calc(-1 * var(--room)) -96px;
+  z-index: -1;
+  pointer-events: none;
 }
-
-/* Light letters would vanish on the paper: at night it hangs just below their feet. */
-[data-theme='dark'] .act-slot { margin-top: 0; }
+.act-hand { z-index: 3; }
+.act-air canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 719px) { .act-air { --room: var(--pad); } }
 
 .grip {
   position: absolute;
@@ -63,6 +50,7 @@
   width: 4.5rem;
   height: 4.5rem;
   color: var(--bill-grip-type);
+  pointer-events: auto;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -87,12 +75,12 @@
 .grip:not([data-shown='true']) { opacity: 0; pointer-events: none; }
 .grip[data-held]::before { scale: 1.12; }
 .grip[data-held] { cursor: grabbing; }
-.grip:focus-visible::before { outline: 3px solid var(--bill-type); outline-offset: 3px; }
+.grip:focus-visible::before { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-/* Wide screens: the receipt hangs to the right of the middle. */
-@media (min-aspect-ratio: 5 / 4) {
-  .act-slot { margin-left: 46cqw; margin-bottom: 3.75rem; margin-top: -0.9rem; }
-}
+/* Tape for the torn receipt, between the two sums. */
+.again { position: absolute; left: calc(50% - 22px); bottom: 2px; z-index: 3; transition: opacity 0.25s, scale 0.25s; }
+.press.again > .vis { background: var(--bill-grip); color: var(--bill-grip-type); box-shadow: var(--bill-lift); }
+.press.again:disabled { opacity: 0; scale: 0.7; }
 
 /* The finished receipt as plain text: seen without JavaScript or WebGL, and read by screen readers beside the drawn one. */
 .plain-receipt {

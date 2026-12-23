@@ -1,9 +1,6 @@
 const { test, expect, entry } = require('./helpers.cjs')
 
-// The receipt has left the landing and is on its way to SplitEasy's page.
-test.fixme(true, 'no page shows the receipt yet')
-
-// The receipt act, driven by real touch events: a mouse would never show a stolen scroll.
+// The receipt act on SplitEasy's page, driven by real touch events: a mouse would never show a stolen scroll.
 const grip = (page) => page.getByRole('slider', { name: /tear the bill/i })
 const again = (page) => page.getByRole('button', { name: 'Tape it back' })
 const cents = (text) => [...text.matchAll(/€(\d+)\.(\d\d)/g)].map((m) => Number(m[1]) * 100 + Number(m[2]))
@@ -25,26 +22,43 @@ async function finger(page) {
   }
 }
 
+const drawn = (page) => expect(page.locator('.act-slot')).toHaveAttribute('data-drawn', 'yes', { timeout: 15_000 })
+const centre = (page) => grip(page).evaluate((element) => {
+  const box = element.getBoundingClientRect()
+  return [box.left + box.width / 2, box.top + box.height / 2]
+})
+
+/** The page with the receipt as it was printed, and where the grip is. */
 async function open(page) {
   await page.goto(entry('/spliteasy'))
-  await expect(page.locator('.act-slot')).toHaveAttribute('data-drawn', 'yes', { timeout: 15_000 })
-  await expect(page.locator('.grip')).toHaveAttribute('data-shown', 'true', { timeout: 15_000 })
-  // Taking hold stops the act's own performance; wait until the picture has caught up.
+  await drawn(page)
+  await expect(grip(page)).toHaveAttribute('data-shown', 'true', { timeout: 15_000 })
+  // Taking hold stops the act's own performance; Home heals what it has torn.
   await grip(page).focus()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('ArrowLeft')
-  await page.waitForTimeout(150)
-  return grip(page).evaluate((element) => {
-    const box = element.getBoundingClientRect()
-    return [box.left + box.width / 2, box.top + box.height / 2]
-  })
+  await page.keyboard.press('Home')
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '1', { timeout: 8000 })
+  await page.waitForTimeout(400)
+  return centre(page)
 }
+
+test('untouched it tears a little by itself, once, and then waits', async ({ page }) => {
+  await page.goto(entry('/spliteasy'))
+  await drawn(page)
+  await page.locator('.act-slot').scrollIntoViewIfNeeded()
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '3', { timeout: 15_000 })
+  const place = await centre(page)
+  await page.waitForTimeout(1500)
+  await expect(grip(page)).toHaveAttribute('aria-valuenow', '3')
+  expect(Math.abs((await centre(page))[1] - place[1])).toBeLessThan(20)
+  await expect(again(page)).toBeDisabled()
+})
 
 test('a straight pull splits the bill fairly, and tape mends it', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'touch')
   const touch = await finger(page)
   const [x, y] = await open(page)
-  await touch([[x, y], [x, 130]])
+  const { y: top } = await page.locator('.act-slot').boundingBox()
+  await touch([[x, y], [x, top + 90]])
   await expect(again(page)).toBeEnabled({ timeout: 8000 })
   await expect(page.getByText(/The bill is split/)).toHaveText('The bill is split. You pay €28.50, Ben pays €28.50.')
   await again(page).click()
@@ -65,7 +79,7 @@ test('leaning gives whole dishes away, letting go keeps the tear, pulling down h
   expect(you).toBeGreaterThan(ben)
   await page.waitForTimeout(300)
   expect(await grip(page).getAttribute('aria-valuetext')).toBe(value)
-  const at = await grip(page).evaluate((element) => { const box = element.getBoundingClientRect(); return [box.left + 36, box.top + 36] })
+  const at = await centre(page)
   await touch([at, [at[0], at[1] + 200]])
   await expect(grip(page)).toHaveAttribute('aria-valuenow', '1', { timeout: 5000 })
 })
@@ -75,9 +89,10 @@ test('a vertical swipe on the paper scrolls the page', async ({ page, isMobile }
   const touch = await finger(page)
   await open(page)
   const slot = await page.locator('.act-slot').boundingBox()
+  const from = await page.evaluate(() => scrollY)
   const before = await grip(page).getAttribute('aria-valuenow')
   await touch([[slot.x + 60, slot.y + slot.height * 0.6], [slot.x + 60, slot.y - 20]])
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(40)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(from + 40)
   expect(await grip(page).getAttribute('aria-valuenow')).toBe(before)
 })
 
@@ -103,7 +118,7 @@ test.describe('reduced motion', () => {
   test('shows the finished act, still', async ({ page }) => {
     await page.goto(entry('/spliteasy'))
     await expect(again(page)).toBeEnabled({ timeout: 15_000 })
-    const canvas = page.locator('.backdrop canvas')
+    const canvas = page.locator('.act-air canvas')
     // A headless browser with a graphics card drops its first context after a moment and gives it back a second later.
     await page.waitForTimeout(2000)
     const first = await canvas.screenshot()
@@ -122,35 +137,59 @@ test('without WebGL the finished receipt is there as text', async ({ page }) => 
   await expect(page.locator('.plain-sum').first()).toHaveText('You€28.50')
 })
 
-for (const [width, height] of [[320, 568], [390, 660], [390, 844], [430, 932], [768, 1024], [844, 390], [1280, 800], [1920, 1080], [2560, 1080]]) {
-  test(`the opening fits ${width} by ${height}`, async ({ page }, info) => {
+test('the canvas comes and goes with the page, however fast the visitor leaves', async ({ page }) => {
+  await page.goto(entry('/apps'))
+  const canvas = page.locator('.act-air canvas')
+  const row = page.getByRole('main').getByRole('link', { name: 'SplitEasy' })
+  await row.click()
+  await drawn(page)
+  await expect(canvas).toHaveCount(1)
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1, name: 'All apps' })).toBeVisible()
+  await expect(page.locator('.act-slot')).toHaveCount(0)
+  await expect(canvas).toHaveCount(0)
+  // Away again before the drawing code has started.
+  await row.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'SplitEasy' })).toBeAttached()
+  await page.goBack()
+  await page.waitForTimeout(1200)
+  await expect(canvas).toHaveCount(0)
+  // The name it pulled at is whole again.
+  expect(await page.locator('.wo, .w').evaluateAll((words) => words.filter((word) => word.getAttribute('style')).length)).toBe(0)
+})
+
+for (const [width, height] of [[320, 568], [390, 660], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1920, 1080], [2560, 1080]]) {
+  test(`the receipt hangs from the name, in life size, at ${width} by ${height}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-chromium', 'sizes are set here')
     await page.setViewportSize({ width, height })
     await page.goto(entry('/spliteasy'))
-    await expect(page.locator('.act-slot')).toHaveAttribute('data-drawn', 'yes', { timeout: 15_000 })
-    await page.evaluate(() => document.fonts.ready)
+    await drawn(page)
     const found = await page.evaluate(() => {
-      const box = (selector) => document.querySelector(selector).getBoundingClientRect()
-      const gutter = box('.studio-name').left
+      const box = (selector) => {
+        const { left, right, top, bottom } = document.querySelector(selector).getBoundingClientRect()
+        return { left, right, top, bottom }
+      }
+      const name = document.querySelector('.ly[data-side="whole"]')
+      const letters = name.querySelector('.nm').getBoundingClientRect()
       return {
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        content: document.documentElement.clientWidth - 2 * gutter,
-        lines: ['.statement-one', '.statement-two'].map((line) => {
-          const range = document.createRange()
-          range.selectNodeContents(document.querySelector(line))
-          return range.getBoundingClientRect().width
-        }),
-        left: [gutter, box('.statement').left + parseFloat(getComputedStyle(document.querySelector('.statement')).paddingLeft)],
-        targets: [...document.querySelectorAll('.opening a, .opening button')].map((element) => [element.textContent || element.ariaLabel, element.offsetHeight]),
+        screen: document.body.clientWidth,
+        baseline: name.getBoundingClientRect().bottom,
+        size: parseFloat(getComputedStyle(name.querySelector('.nm')).fontSize),
+        letters: { left: letters.left, right: letters.right },
+        slot: box('.act-slot'),
+        words: ['.lines', '.act', '.soon', '.vw > .sec .parts'].map(box),
       }
     })
-    expect(found.sideways).toBe(0)
-    // Both title lines fill a phone held upright, and never run past the edge anywhere.
-    for (const line of found.lines) {
-      expect(line).toBeLessThan(found.content * 1.01)
-      if (height > width * 1.6) expect(line).toBeGreaterThan(found.content * 0.98)
-    }
-    expect(Math.abs(found.left[0] - found.left[1])).toBeLessThan(1)
-    for (const [name, size] of found.targets) expect(size, name).toBeGreaterThanOrEqual(44)
+    const { slot, letters } = found
+    expect(found.sideways).toBeLessThanOrEqual(0)
+    expect(slot.right - slot.left).toBeGreaterThanOrEqual(Math.min(400, found.screen - 36))
+    expect(slot.bottom - slot.top).toBeGreaterThanOrEqual(299)
+    expect(slot.right).toBeLessThanOrEqual(found.screen)
+    // Its upper edge lies between the baseline and the end of the y's tail, and under the letters.
+    expect(slot.top).toBeGreaterThanOrEqual(found.baseline - 10)
+    expect(slot.top).toBeLessThanOrEqual(found.baseline + 0.23 * found.size + 1)
+    expect(Math.min(slot.right, letters.right) - Math.max(slot.left, letters.left)).toBeGreaterThan(40)
+    for (const word of found.words) expect(word.left >= slot.right || word.right <= slot.left || word.top >= slot.bottom || word.bottom <= slot.top).toBe(true)
   })
 }
