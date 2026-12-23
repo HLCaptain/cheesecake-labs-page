@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Lamp } from '../apps/AppIcon'
+import Address from '../components/Address'
 import BackLink from '../components/BackLink'
 import Contents from '../components/Contents'
 import SectionHeading from '../components/SectionHeading'
-import { addressOf, documents, sectionId, type Section } from '../content/documents'
+import { documents, sectionId, type Section } from '../content/documents'
 
 /** A legal text of MindShift's, at one of the addresses in src/content/documents.ts. */
 export default function Legal({ path, sections }: { path: string; sections: Section[] }) {
@@ -26,8 +27,8 @@ export default function Legal({ path, sections }: { path: string; sections: Sect
           <h1 tabIndex={-1}>{own.title}</h1>
           <dl className="doc-facts">
             <div><dt>App</dt><dd>MindShift</dd></div>
-            <div><dt>Last updated</dt><dd>March {new Date().getFullYear()}</dd></div>
-            <div className="wide"><dt>Address</dt><dd>{addressOf(path)}</dd></div>
+            <div><dt>Last updated</dt><dd>March 2026</dd></div>
+            <div className="wide"><dt>Address</dt><dd><Address path={path} /></dd></div>
           </dl>
         </header>
         <Contents path={path} sections={sections} />

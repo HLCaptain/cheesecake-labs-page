@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import AppIcon from '../apps/AppIcon'
+import { Mark } from '../apps/AppIcon'
 import Icon from './Icon'
 import LanguageMenu from './LanguageMenu'
 import MenuSheet from './MenuSheet'
@@ -14,7 +14,7 @@ export default function Header() {
     <>
       <header className="bar onf">
         <div className="edge" aria-hidden="true"><i className="veil" /><i className="s8" /><i className="s12" /><i className="s18" /><i className="s24" /></div>
-        <Link className="wm" to="/" draggable={false}><AppIcon id="studio" className="mk" size={24} />CheeseCake Labs</Link>
+        <Link className="wm" to="/" draggable={false}><Mark id="studio" className="mk" /><span>CheeseCake Labs</span></Link>
         <nav className="nav" aria-label="Site">
           <NavLink to="/apps" draggable={false}>Apps</NavLink>
           <NavLink to="/contact" draggable={false}>Contact</NavLink>

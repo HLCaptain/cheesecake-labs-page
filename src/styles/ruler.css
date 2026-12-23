@@ -9,7 +9,7 @@
   --ic: 56px;
   --grow: 0.0715;
   --io: 4px;
-  --sp: 63px;
+  --sp: 70px;
   --sk: 28px;
   --right: var(--pad);
   position: relative;
@@ -86,7 +86,7 @@
 }
 
 @media (min-width: 720px) {
-  .dial { --ic: 72px; --grow: 0.111; --io: 8px; --sp: 84px; --sk: 35px; }
+  .dial { --ic: 72px; --grow: 0.111; --io: 8px; --sp: 91px; --sk: 35px; }
   .st, .quiet { font-size: 13px; }
   .st.now br { display: none; }
 }

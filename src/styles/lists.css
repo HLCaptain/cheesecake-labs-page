@@ -37,7 +37,7 @@
 .row :is(.wn, .k)::after { content: '·'; margin-left: 8px; }
 
 /* A month, or an app's name over its documents. */
-.gh { grid-column: 1/-1; display: flex; justify-content: space-between; gap: 16px; margin-top: 36px; padding-bottom: 10px; font: 500 15px/1.4 var(--font-text); }
+.gh { grid-column: 1/-1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 36px; padding-bottom: 10px; font: 500 15px/1.4 var(--font-text); }
 .gh > span { color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
 .count { padding-top: 16px; font-size: 14px; color: var(--mute); }
 
@@ -48,6 +48,16 @@
 .docs .gh .lamp { width: 28px; height: 28px; }
 .docs .row .n { white-space: normal; }
 .docs .row .l { overflow-wrap: anywhere; }
+
+/* An app's own documents, under its page's heading: smaller, from edge to edge. */
+.own { --nf: 17px; --rp: 14px; grid-template-columns: minmax(0, 1fr); max-width: none; }
+.own .row :is(.n, .l) { grid-column: 1; }
+.own .row .n { font-weight: 500; line-height: 1.55; letter-spacing: normal; }
+.own .row .l { font-size: 14px; }
+@media (min-width: 900px) {
+  .own { grid-template-columns: 220px minmax(0, 1fr); column-gap: 16px; }
+  .own .row .l { grid-column: 2; }
+}
 
 /* The face has no tabular figures: one width for every week, so the kinds start on one edge. */
 @media (max-width: 1023px) { .row .wn { min-width: 5.1em; } }
@@ -61,15 +71,15 @@
   .ix .lj { display: inline; }
 }
 @media (min-width: 1024px) {
-  .lst { --gap: clamp(24px, 2.6vw, 48px); --rp: 18px; grid-template-columns: auto max-content minmax(0, 1fr) max-content max-content max-content; column-gap: var(--gap); }
+  .lst:not(.own) { --gap: clamp(24px, 2.6vw, 48px); --rp: 18px; grid-template-columns: auto max-content minmax(0, 1fr) max-content max-content max-content; column-gap: var(--gap); }
   .row .lamp { margin-right: calc(14px - var(--gap)); }
   .press.row > .vis { align-items: center; }
   /* Room for a line that wraps once, in every row. */
   .ix .row > .vis { min-height: calc(3em + 2 * var(--rp)); }
-  .row :is(.n, .l) { grid-column: auto; }
+  .lst:not(.own) .row :is(.n, .l) { grid-column: auto; }
   .row .m { display: contents; }
   .row :is(.wn, .k)::after { content: none; }
   .row .d { text-align: right; }
-  .al { max-width: 1184px; }
+  .al:not(.own) { max-width: 1184px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .al:not(.docs) .row > .vis { min-height: calc(3em + 2 * var(--rp)); } }

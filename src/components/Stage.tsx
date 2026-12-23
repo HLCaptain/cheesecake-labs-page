@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AppIcon, { Lamp } from '../apps/AppIcon'
 import { appIndex, apps, type StudioApp } from '../apps/apps'
@@ -31,6 +31,9 @@ function Name({ name, words, stop }: { name: string; words: string[]; stop: numb
   )
 }
 
+const weekWords = ({ stops, current }: Weeks, stop: number) =>
+  `Week ${weekNumber(stops[stop])}, ${apps[stop]?.name ?? `in development, ${current ? 'this' : 'next'} week`}`
+
 function Ruler({ weeks, chosen }: { weeks: Weeks; chosen: number }) {
   const { stops, quiet, current } = weeks
   const present = stops[apps.length]
@@ -48,7 +51,7 @@ function Ruler({ weeks, chosen }: { weeks: Weeks; chosen: number }) {
       aria-valuemin={1}
       aria-valuemax={stops.length}
       aria-valuenow={chosen + 1}
-      aria-valuetext={`Week ${weekNumber(stops[chosen])}, ${apps[chosen]?.name ?? `in development, ${current ? 'this' : 'next'} week`}`}
+      aria-valuetext={weekWords(weeks, chosen)}
     >
       <div className="tape">
         <div className="trk">
@@ -93,6 +96,13 @@ export default function Stage() {
   const weeks = useWeeks()
   const chosen = useChosenStop()
   const root = useRef<HTMLElement>(null)
+  /** The stop an arrow beside the name was asked for: said aloud once the dial is there. The ruler speaks for itself. */
+  const [asked, setAsked] = useState<number>()
+  const step = (by: number) => {
+    const dial = theDial()!
+    dial.step(by)
+    setAsked(dial.target)
+  }
   const landing = view.stage === 'landing'
   const stop = view.stage === 'app' ? appIndex(view.app) : chosen
   const app = apps[stop] as StudioApp | undefined
@@ -152,6 +162,7 @@ export default function Stage() {
                 <span className="vis">Open app page</span>
               </Link>
             )}
+            {view.stage === 'app' && <p className="soon">Coming to Google Play and the App Store.</p>}
             <p className="meta">
               {view.stage === 'app' ? (
                 <>
@@ -161,14 +172,14 @@ export default function Stage() {
                 </>
               ) : (
                 <>
-                  <button type="button" className="press ib" aria-label="Previous app" aria-disabled={stop === 0} onClick={() => theDial()?.step(-1)}><span className="vis"><Icon name="left" /></span></button>
-                  <button type="button" className="press ib" aria-label="Next app" aria-disabled={stop === apps.length} onClick={() => theDial()?.step(1)}><span className="vis"><Icon name="right" /></span></button>
+                  <button type="button" className="press ib" aria-label="Previous app" aria-disabled={stop === 0} onClick={() => step(-1)}><span className="vis"><Icon name="left" /></span></button>
+                  <button type="button" className="press ib" aria-label="Next app" aria-disabled={stop === apps.length} onClick={() => step(1)}><span className="vis"><Icon name="right" /></span></button>
                 </>
               )}
             </p>
           </div>
-          {view.stage === 'app' && <p className="soon">Coming to Google Play and the App Store.</p>}
         </div>
+        {landing && <p className="vh" role="status">{asked === chosen && weekWords(weeks, chosen)}</p>}
         <Ruler weeks={weeks} chosen={chosen} />
         <div className="ui" />
         <i className="seam" aria-hidden="true" />

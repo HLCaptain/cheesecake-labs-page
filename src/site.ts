@@ -39,7 +39,7 @@ export const home: RouteMeta = {
   path: '/',
   name: 'the home page',
   title: 'CheeseCake Labs: small apps, one job each',
-  description: 'CheeseCake Labs makes small apps that do one job each. SplitEasy splits the bill, MindShift gives you your time back.',
+  description: 'CheeseCake Labs makes small apps that do one job each. SplitEasy splits the bill, MindShift blocks the apps you choose during the hours you set.',
   view: { stage: 'landing' },
   favicon: studioIcon,
   body: true,

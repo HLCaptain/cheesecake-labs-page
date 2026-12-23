@@ -14,7 +14,9 @@
 }
 .bar > :not(.edge) { position: relative; }
 
-.wm { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; font-weight: 600; letter-spacing: -0.01em; }
+.wm { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; min-width: 0; font-weight: 600; letter-spacing: -0.01em; }
+/* Very large text: one line, cut off before it reaches the menu. */
+.wm span { overflow: hidden; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 
 .nav { display: flex; gap: clamp(16px, 2.4vw, 32px); }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; }

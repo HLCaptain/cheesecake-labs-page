@@ -73,7 +73,7 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1920, 1080]]) {
       await page.waitForFunction(() => !document.querySelector('.act').getAnimations().length)
       const clear = await page.evaluate(() => {
         const panel = [...document.querySelectorAll('.ui, .hang')].find((place) => place.hasChildNodes()).getBoundingClientRect()
-        return [...document.querySelectorAll('.lines, .act, .soon, .vw > .sec .parts, .vw > .sec:not(:first-child)')].every((part) => {
+        return [...document.querySelectorAll('.lines, .act, .vw > .sec .parts, .vw > .sec:not(:first-child)')].every((part) => {
           const box = part.getBoundingClientRect()
           return box.right <= panel.left || box.top >= panel.bottom || box.bottom <= panel.top
         })

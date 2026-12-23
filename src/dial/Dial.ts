@@ -235,15 +235,15 @@ export class Dial {
 
   /** Changes what an app shows on its field; the words under the name glide to where that leaves them. */
   changePanel(change: () => void) {
-    const words = Array.from(this.el.hero.querySelectorAll<HTMLElement>('.lines, .act, .soon'))
-    const before = words.map((word) => word.offsetTop)
+    const words = Array.from(this.el.hero.querySelectorAll<HTMLElement>('.lines, .act'))
+    const before = words.map(({ offsetLeft, offsetTop }) => [offsetLeft, offsetTop])
     change()
     this.fading?.cancel()
     this.settlePanel()
     const easing = getComputedStyle(document.documentElement).getPropertyValue('--spring')
     words.forEach((word, k) => {
-      const by = before[k] - word.offsetTop
-      if (by) word.animate({ transform: [`translateY(${by}px)`, 'none'] }, { duration: 500, easing })
+      const [x, y] = [before[k][0] - word.offsetLeft, before[k][1] - word.offsetTop]
+      if (x || y) word.animate({ transform: [`translate(${x}px, ${y}px)`, 'none'] }, { duration: 500, easing })
     })
   }
 

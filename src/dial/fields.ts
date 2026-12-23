@@ -189,7 +189,7 @@ export class StageField {
 }
 
 /** How far the statement's field reaches under the stage below it, px. */
-export const underlap = 160
+const underlap = 160
 
 /**
  * The field behind the statement: a soft light behind the words, a strong one at the right edge,

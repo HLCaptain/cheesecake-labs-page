@@ -97,7 +97,7 @@ function fitNames(el: StageElements, statement: StatementElements | null, width:
   // On the landing the name shares the first screen with the statement and stays smaller than it.
   const title = statement ? fitStatement(statement, width, screen) : 0
   // What the first screen holds besides the name, on an app's page.
-  const rest = screen > width * 1.1 ? (narrow ? 456 : 392) : screen < 560 ? 249 : 290 + 0.06 * screen
+  const rest = screen > width * 1.1 ? (narrow ? 441 : 392) : screen < 560 ? 249 : 290 + 0.06 * screen
   const most = !landing ? Math.max(40, (screen - rest - 12) / (two ? 2.22 : 1.22)) : narrow ? between(0.7 * title, 28, 44) : 0.8 * title
   const least = Math.min(Math.max(28, 0.6 * title), most)
   const room = (width - 2 * pad) * (landing ? 1 : narrow ? 0.86 : two ? 0.9 : 0.92)
@@ -184,8 +184,8 @@ function placeFronts(names: NameBox[], width: number, pivot: number): Front[] {
 
 /**
  * A week with an app is a whole number of px a day, so every tick lands on a pixel. The weeks
- * spread over the ruler's width; with more of them the days close up first, quiet weeks before
- * the others, and then the ruler scrolls.
+ * spread over the ruler's width. With more of them the quiet weeks close up first, so that the
+ * icons keep clear of the next week's mark; then the others do, and then the ruler scrolls.
  */
 function measureRuler({ ruler, present }: StageElements, weeks: Weeks, pad: number) {
   const style = getComputedStyle(ruler)
@@ -196,8 +196,12 @@ function measureRuler({ ruler, present }: StageElements, weeks: Weeks, pad: numb
   const whole = (x: number) => 7 * Math.floor(Math.min(x, matches(beside) ? 182 : 357) / 7)
   const apps = weeks.stops.length - 1
   const quiet = weeks.quiet.length
-  const week = Math.max(7 * Math.ceil((inset + icon + 3) / 7), whole((view - last) / (apps + quiet)))
-  const short = quiet ? between(whole((view - last - apps * week) / quiet), 7 * Math.ceil((inset + 24) / 7), week) : week
+  const days = (px: number) => 7 * Math.ceil(px / 7)
+  const least = days(inset + 24)
+  const even = whole((view - last) / (apps + quiet))
+  const roomy = Math.min(days(inset + icon + 14), whole((view - last - quiet * least) / apps))
+  const week = Math.max(days(inset + icon + 8), even, roomy)
+  const short = quiet ? between(whole((view - last - apps * week) / quiet), least, week) : week
   ruler.style.setProperty('--sp', `${week}px`)
   ruler.style.setProperty('--sk', `${short}px`)
   const marks = weeks.stops.map((stop) => {

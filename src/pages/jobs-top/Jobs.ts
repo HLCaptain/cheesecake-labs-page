@@ -41,6 +41,7 @@ export class Jobs implements StandIn {
   private two = false
   private smallSize = 20
   private largeSize = 40
+  private smallHeight = 22
   private rowHeight = 32
   private listTop = 0
   private height = 1
@@ -89,22 +90,24 @@ export class Jobs implements StandIn {
     set('--fb', 100)
     const room = list.clientWidth
     const small = lines.map((line) => line.small.offsetWidth)
+    const enlarged = lines[0].small.offsetHeight / 108 // over 1 in a browser set to larger text
     const widest = Math.max(...small)
-    const large = Math.max(24, Math.floor(Math.min((room / Math.max(...lines.map((line) => line.large.offsetWidth))) * 98, two ? 96 : 132, screen * (two ? 0.085 : 0.15))))
+    const large = Math.max(24, Math.floor(Math.min((room / Math.max(...lines.map((line) => line.large.offsetWidth))) * 98, (two ? 96 : 132) / enlarged, (screen * (two ? 0.085 : 0.15)) / enlarged)))
     const mostSmall = Math.min(Math.round((two ? 0.5 : 0.46) * large), Math.floor((room / widest) * 72))
-    const tall = Math.round((two ? 2.16 : 1.08) * large + 42) // its lines, and room for the caption
+    const tall = Math.round((two ? 2.16 : 1.08) * large * enlarged + 24 + lines[0].under.offsetHeight) // its lines, and room for the caption
     const free = () => {
       const [frame, footer, margin] = [getComputedStyle(front), getComputedStyle(foot), getComputedStyle(list)]
       return screen - px(frame.paddingTop) - px(frame.paddingBottom) - this.who.offsetHeight - foot.offsetHeight - px(footer.marginTop) - 2 * px(margin.marginTop) - tall
     }
     let left = free()
-    if (left < others * 28) {
+    const leastRow = 28 * enlarged
+    if (left < others * leastRow) {
       box.classList.add('tight')
       if (width >= 720) box.classList.add('frow')
       left = free()
     }
-    const rowHeight = between(Math.floor(left / others), 28, Math.max(two ? 52 : 44, Math.round(mostSmall * 1.45))) // 44: a finger's height, where there is room
-    const smallSize = between(Math.floor((rowHeight - 8) / 1.08), 14, mostSmall)
+    const rowHeight = between(Math.floor(left / others), leastRow, Math.max(leastRow, two ? 52 : 44, Math.round(mostSmall * enlarged * 1.45))) // 44: a finger's height, where there is room
+    const smallSize = between(Math.floor((rowHeight - 8) / 1.08 / enlarged), 14, Math.max(14, mostSmall))
     const names = Math.round((widest * smallSize) / 100 + between(0.035 * width, 24, 56)) // where the column of app names starts
     set('--fs', smallSize)
     set('--fb', large)
@@ -116,7 +119,7 @@ export class Jobs implements StandIn {
       line.tall = tall
       line.focus = -1
     }
-    Object.assign(this, { largeSize: large, smallSize, rowHeight, listTop: list.offsetTop, height: box.offsetHeight })
+    Object.assign(this, { largeSize: large, smallSize, smallHeight: 1.08 * smallSize * enlarged, rowHeight, listTop: list.offsetTop, height: box.offsetHeight })
     this.tileStep = this.tiles[1].offsetLeft - this.tiles[0].offsetLeft
   }
 
@@ -124,7 +127,7 @@ export class Jobs implements StandIn {
   draw(held: number) {
     const { rowHeight, two } = this
     const grown = this.largeSize / this.smallSize
-    const rest = (rowHeight - 1.08 * this.smallSize) / 2
+    const rest = (rowHeight - this.smallHeight) / 2
     let y = 0
     let centre = 0
     this.lines.forEach((line, k) => {

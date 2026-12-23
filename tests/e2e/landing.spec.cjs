@@ -177,6 +177,40 @@ test('a reload keeps the place and the chosen week', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(150)
 })
 
+test('a reload far down an app’s page lands where it was, again and again', async ({ page }) => {
+  await open(page, '/lexidash')
+  await page.getByRole('heading', { name: 'What it does' }).evaluate((heading) => scrollTo(0, heading.getBoundingClientRect().top + scrollY - 200))
+  const place = await page.evaluate(() => scrollY)
+  expect(place).toBeGreaterThan(0)
+  await expect.poll(() => page.evaluate(() => Math.round(history.state.scroll ?? 0))).toBe(Math.round(place))
+  for (let k = 0; k < 2; k++) {
+    await page.reload()
+    await expect(page.getByRole('group', { name: /main screen/ })).toBeAttached()
+    await page.waitForTimeout(300)
+    expect(Math.abs((await page.evaluate(() => scrollY)) - place)).toBeLessThanOrEqual(2)
+  }
+})
+
+test('Back gives the focus to the pressed link after a reload too', async ({ page }) => {
+  await open(page, '/mindshift')
+  const link = page.locator('.vw a[href$="/mindshift/privacy"]')
+  await link.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeFocused()
+  await page.reload()
+  await page.getByRole('link', { name: 'Back to MindShift' }).click()
+  await expect(link).toBeFocused()
+})
+
+test('the arrows beside the name say the week they arrive at', async ({ page }) => {
+  await open(page)
+  const said = page.locator('.stage').getByRole('status')
+  await expect(said).toHaveText('')
+  await page.getByRole('button', { name: 'Previous app' }).click()
+  await expect(said).toHaveText('Week 03, LexiDash')
+  await dial(page).press('Home')
+  await expect(said).toHaveText('')
+})
+
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('a step shows its end at once and changes of page still work', async ({ page }) => {

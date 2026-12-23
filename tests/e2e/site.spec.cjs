@@ -73,7 +73,7 @@ for (const { path, sections, other } of [
     await expect(headings.first()).toHaveText(/^1\. /)
     await expect(headings.last()).toHaveText(new RegExp(`^${sections}\\. `))
     await expect(page.getByText('Last updated', { exact: true })).toBeVisible()
-    await expect(page.getByText(/^March \d{4}$/)).toBeVisible()
+    await expect(page.getByText('March 2026', { exact: true })).toBeVisible()
     await page.getByRole('main').getByRole('link', { name: other, exact: true }).last().click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(other)
   })

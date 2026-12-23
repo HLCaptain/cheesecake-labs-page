@@ -11,7 +11,7 @@ export default function Contact() {
       <div className="alt">
         <h2 className="cap">Or elsewhere</h2>
         <SocialLinks />
-        <p>MindShift’s privacy policy and terms: <Link className="tx" to="/documents">Documents</Link></p>
+        <p>MindShift’s Privacy Policy and Terms & Conditions: <Link className="tx" to="/documents">Documents</Link></p>
       </div>
     </div>
   )

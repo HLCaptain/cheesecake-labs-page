@@ -74,7 +74,7 @@
   font: 600 clamp(15px, 1.4vw, 19px)/1 var(--font-text);
   font-variant-numeric: tabular-nums;
 }
-.jobs .wt .none { background: var(--wash); color: var(--mute); }
+.jobs .wt .none { background: color-mix(in oklab, var(--ink) 8%, transparent); color: color-mix(in oklab, var(--ink) 84%, transparent); }
 .jobs .wt .nx { background: none; border: 1.5px dashed color-mix(in oklab, var(--ink) 55%, transparent); color: var(--ink); }
 .jobs .wt small { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); font: 500 13px/1 var(--font-text); white-space: nowrap; }
 .jobs .wt i { position: absolute; left: 0; bottom: 15px; width: calc((100% - (var(--n) - 1) * 8px) / var(--n)); height: 4px; border-radius: 2px; background: var(--acc); }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { TopSwitch } from 'virtual:tops'
-import AppIcon from '../apps/AppIcon'
+import { Mark } from '../apps/AppIcon'
 
 const elsewhere = [
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/balazs-puspok-kiss/' },
@@ -18,7 +18,7 @@ export default function Footer() {
   return (
     <footer className="ft">
       <div>
-        <b><AppIcon id="studio" className="mk" size={24} />CheeseCake Labs</b>
+        <b><Mark id="studio" className="mk" />CheeseCake Labs</b>
         <SocialLinks />
       </div>
       <nav aria-label="Footer">
@@ -27,7 +27,7 @@ export default function Footer() {
       </nav>
       <div>
         <Link className="tx" to="/documents">Documents</Link>
-        <small>MindShift’s privacy policy and terms of use.</small>
+        <small>MindShift’s Privacy Policy and Terms & Conditions.</small>
       </div>
       <p className="ft-l" suppressHydrationWarning>© {new Date().getFullYear()} CheeseCake Labs</p>
       {TopSwitch && <TopSwitch />}

@@ -39,16 +39,10 @@ export default function AppPage({ id }: { id: AppId }) {
           ))}
         </ol>
       </section>
-      {id === 'mindshift' && (
-        <section className="sec" aria-labelledby="why">
-          <h2 className="cap" id="why">Why MindShift</h2>
-          <p className="why">Many people spend more time on social media than they intend to, leaving less room for the activities they actually enjoy.</p>
-        </section>
-      )}
       {own.length > 0 && (
         <section className="sec" aria-labelledby="documents">
           <h2 className="cap" id="documents">Documents</h2>
-          <div className="lst al docs"><ul>{own.map((document) => <DocumentRow key={document.path} {...document} />)}</ul></div>
+          <div className="lst al docs own"><ul>{own.map((document) => <DocumentRow key={document.path} {...document} />)}</ul></div>
         </section>
       )}
       <nav className="pn2" aria-label="Previous and next app">

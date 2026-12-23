@@ -14,7 +14,8 @@ import { canTransition, startHeaderPresses, transition } from './transition'
  * router hands them to `navigator` below.
  *
  * Every history entry carries its number, how deep it is, where the visitor stood (scroll, the
- * dial's stop) and `back`: the page a Back link on it leads to.
+ * dial's stop, a selector for the link that was pressed) and `back`: the page a Back link on it
+ * leads to.
  */
 type Kind = 'row' | 'dial' | 'field' | 'fade'
 interface Origin {
@@ -29,6 +30,7 @@ interface Entry {
   back: Origin | null
   scroll?: number
   stop?: number
+  focus?: string
 }
 
 const hashRouting = import.meta.env.VITE_ROUTER_MODE !== 'history'
@@ -47,14 +49,14 @@ let entry: Entry = { number: 0, depth: 0, back: null }
 let last = 0
 /** Counts the changes; an older one that is still waiting gives way. */
 let turn = 0
-/** What an entry remembers beyond history.state, which only the current entry can write. */
+/** The place in an entry that was left by Back or Forward, when its history.state can no longer be written. */
 const left = new Map<number, { scroll: number; stop: number; focus: string }>()
 let landingStage: number | undefined
 
 const remember = (pressed?: Element | null) => {
   const dial = theDial()
-  const place = { scroll: scrollY, stop: dial?.target ?? 0 }
-  left.set(entry.number, { ...place, focus: selectorOf(pressed) || left.get(entry.number)?.focus || '' })
+  const place = { scroll: scrollY, stop: dial?.target ?? 0, focus: selectorOf(pressed) || (left.get(entry.number) ?? entry).focus || '' }
+  left.set(entry.number, place)
   return place
 }
 const selectorOf = (element?: Element | null) => {
@@ -176,9 +178,9 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
   const [fromView, toView] = [viewFor(pathname(from)), viewFor(pathname(to))]
   if (fromView.stage === 'landing') landingStage = dial.head.box.getBoundingClientRect().top + scrollY
   path = to
-  const memory = left.get(entry.number)
+  const memory = left.get(entry.number) ?? entry
   const returning = direction !== 'on'
-  const scroll = returning ? (memory?.scroll ?? entry.scroll ?? 0) : 0
+  const scroll = returning ? (memory.scroll ?? 0) : 0
   const reduced = reducedMotion()
 
   const place = () => {
@@ -189,7 +191,7 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
   }
   const focus = () => {
     if (mine !== turn) return
-    const before = returning && memory?.focus ? document.querySelector<HTMLElement>(memory.focus) : null
+    const before = returning && memory.focus ? document.querySelector<HTMLElement>(memory.focus) : null
     const target = before?.offsetParent ? before : ((!returning && sectionOf(to)) || document.querySelector<HTMLElement>('main h1'))
     target?.focus({ preventScroll: true })
   }
@@ -255,9 +257,8 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
   const turnThere = betweenApps && !reduced && scroll < innerHeight * 0.5
   const apply = () => {
     if (mine !== turn) return
-    const chosen = memory?.stop ?? entry.stop
     showPage(toLocation(to))
-    if (returning && toView.stage === 'landing' && chosen !== undefined) dial.place(chosen)
+    if (returning && toView.stage === 'landing' && memory.stop !== undefined) dial.place(memory.stop)
     dial.show(toView, turnThere)
     place()
     if (kind === 'dial' || (kind === 'row' && toView.stage === 'app')) nameParts(dial.parts())
@@ -294,10 +295,13 @@ export function startTravel(show: (location: Location) => void) {
   last = Math.max(last, entry.number)
   history.replaceState(entry, '')
   // Back from another site, or a reload: the place this entry remembers.
-  if (entry.scroll !== undefined) {
-    if (viewFor(pathname(path)).stage === 'landing' && entry.stop !== undefined) theDial()?.place(entry.stop)
-    scrollTo(0, entry.scroll)
-  } else sectionOf(path)?.scrollIntoView()
+  const { scroll, stop } = entry
+  if (stop !== undefined && viewFor(pathname(path)).stage === 'landing') theDial()?.place(stop)
+  // An app's panel joins the page right after this. Were the page scrolled before, the browser would add the panel's height to the place.
+  queueMicrotask(() => {
+    if (scroll !== undefined) scrollTo(0, scroll)
+    else sectionOf(path)?.scrollIntoView()
+  })
 
   const gone = new AbortController()
   const { signal } = gone
