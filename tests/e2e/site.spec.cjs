@@ -1,4 +1,4 @@
-const { readFileSync, readdirSync } = require('node:fs')
+const { readFileSync } = require('node:fs')
 const { test, expect, entry, historyMode } = require('./helpers.cjs')
 
 const dist = process.env.TEST_DIST ?? 'dist'
@@ -182,10 +182,3 @@ for (const path of ['/#/mindshift/privacy', '/no-such-page']) {
     expect(await page.evaluate(() => window.__flashed ?? false)).toBe(!historyMode && !path.includes('#'))
   })
 }
-
-test('a published build holds no sketches', () => {
-  for (const file of readdirSync(`${dist}/assets`)) {
-    expect(file).not.toMatch(/sketch/i)
-    if (file.endsWith('.js')) expect(readFileSync(`${dist}/assets/${file}`, 'utf8')).not.toContain('/sketch')
-  }
-})

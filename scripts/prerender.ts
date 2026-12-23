@@ -2,7 +2,6 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { createServer, type Plugin } from 'vite'
-import { sketches } from './sketches'
 import { tops } from './tops'
 import { appIndex, apps } from '../src/apps/apps'
 import { tintOf } from '../src/palette'
@@ -51,8 +50,8 @@ async function renderBodies(root: string, pages: RouteMeta[]) {
     appType: 'custom',
     server: { middlewareMode: true, hmr: false, ws: false },
     optimizeDeps: { noDiscovery: true },
-    define: { 'import.meta.env.VITE_ROUTER_MODE': JSON.stringify('history'), 'import.meta.env.VITE_SKETCHES': 'false' },
-    plugins: [react(), sketches(''), tops(false)],
+    define: { 'import.meta.env.VITE_ROUTER_MODE': JSON.stringify('history') },
+    plugins: [react(), tops(false)],
   })
   try {
     const { render } = (await server.ssrLoadModule('/src/prerender-entry.tsx')) as { render: (path: string) => string }

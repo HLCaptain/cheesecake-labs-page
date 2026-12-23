@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { LandingTop } from 'virtual:tops'
 import { apps } from './apps/apps'
@@ -17,9 +17,6 @@ import Legal from './pages/Legal'
 import NotFound from './pages/NotFound'
 import { routeFor, siteOrigin, viewFor } from './site'
 import TravelRouter from './travel/TravelRouter'
-
-// Rough ideas, only in builds that ask for them; the constant removes the import from every other build.
-const Sketches = import.meta.env.VITE_SKETCHES ? lazy(() => import('./pages/Sketches')) : null
 
 const setAttribute = (selector: string, name: string, value: string) => document.querySelector(selector)?.setAttribute(name, value)
 
@@ -65,7 +62,6 @@ export function Pages() {
             <Route path="/documents" element={<Documents />} />
             <Route path="/mindshift/privacy" element={<Legal path="/mindshift/privacy" sections={privacy} />} />
             <Route path="/mindshift/terms" element={<Legal path="/mindshift/terms" sections={terms} />} />
-            {Sketches && <Route path="/sketch/:name?" element={<Suspense><Sketches /></Suspense>} />}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
