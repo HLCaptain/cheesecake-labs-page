@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { TopSwitch } from 'virtual:tops'
 import AppIcon from '../apps/AppIcon'
 
 const elsewhere = [
@@ -29,6 +30,7 @@ export default function Footer() {
         <small>MindShift’s privacy policy and terms of use.</small>
       </div>
       <p className="ft-l" suppressHydrationWarning>© {new Date().getFullYear()} CheeseCake Labs</p>
+      {TopSwitch && <TopSwitch />}
     </footer>
   )
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import { LandingTop } from 'virtual:tops'
 import { apps } from './apps/apps'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -52,7 +53,7 @@ export function Pages() {
       </a>
       <Header />
       <main>
-        {viewFor(pathname).stage === 'landing' && <Statement />}
+        {viewFor(pathname).stage === 'landing' && (LandingTop ? <LandingTop><Statement /></LandingTop> : <Statement />)}
         <Stage />
         <div className="vw">
           <Routes>

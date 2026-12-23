@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { createServer, type Plugin } from 'vite'
 import { sketches } from './sketches'
+import { tops } from './tops'
 import { appIndex, apps } from '../src/apps/apps'
 import { tintOf } from '../src/palette'
 import { home, routes, siteOrigin, type RouteMeta } from '../src/site'
@@ -51,7 +52,7 @@ async function renderBodies(root: string, pages: RouteMeta[]) {
     server: { middlewareMode: true, hmr: false, ws: false },
     optimizeDeps: { noDiscovery: true },
     define: { 'import.meta.env.VITE_ROUTER_MODE': JSON.stringify('history'), 'import.meta.env.VITE_SKETCHES': 'false' },
-    plugins: [react(), sketches('')],
+    plugins: [react(), sketches(''), tops(false)],
   })
   try {
     const { render } = (await server.ssrLoadModule('/src/prerender-entry.tsx')) as { render: (path: string) => string }
@@ -96,7 +97,7 @@ export function prerender(historyRouting: boolean): Plugin {
       // The hash build uses relative asset URLs, which only resolve from the root page.
       if (!historyRouting) return
       const shell = readFileSync(join(outDir, 'index.html'), 'utf8')
-      const bodies = await renderBodies(root, pages.filter((route) => route.body))
+      const bodies = await renderBodies(root, process.env.VITE_TOPS === '1' ? [] : pages.filter((route) => route.body))
       for (const route of pages) {
         const file = join(outDir, route.path === '/' ? 'index.html' : `${route.path}.html`)
         const body = bodies.get(route.path)

@@ -35,6 +35,25 @@ function tintPage(stop: number | null) {
 }
 
 /**
+ * A landing without the statement and the ruler: a section in their place that draws itself from
+ * the dial's position and lends the changes of page its parts (src/pages/jobs-top/).
+ */
+export interface StandIn {
+  box: HTMLElement
+  field: HTMLElement
+  front: HTMLElement
+  layOut(screen: number): void
+  /** Returns the height its field's lights stand at. */
+  draw(held: number): number
+  parts(stop: number): Record<string, HTMLElement | null>
+}
+let standIn: StandIn | null = null
+/** Set while its section is on the page; the dial meets it with the next `show`. */
+export const standInWith = (top: StandIn | null) => {
+  standIn = top
+}
+
+/**
  * The stage. `p` is the only state: 0 is the first app, `last` the final stop, anything between
  * is mid-turn. The hand, keys, buttons, links and springs only set p; `render` draws the field,
  * the names and the ruler from p alone, so every turn can be held, reversed or caught half-way.
@@ -100,7 +119,12 @@ export class Dial {
   }
   /** The final stop in this view: only the landing has the week in development. */
   get last() {
-    return this.landing ? apps.length : apps.length - 1
+    return this.landing && !standIn ? apps.length : apps.length - 1
+  }
+
+  /** What stands at the head of the page. */
+  get head() {
+    return standIn ?? { box: this.el.stage, field: this.el.field, front: this.el.front }
   }
 
   // ---- Views
@@ -111,6 +135,7 @@ export class Dial {
     this.onArrival = null
     this.fading?.cancel()
     if (view.stage === 'app' && !keep) this.place(appIndex(view.app))
+    if (standIn && this.target > this.last) this.place(this.last)
     this.meetStatement()
     this.fresh = true
     this.relayout()
@@ -149,6 +174,11 @@ export class Dial {
       const width = el.stage.clientWidth
       this.layout = { ...this.layout, width, height }
       this.field.size(width, height, height)
+    } else if (standIn) {
+      const { box } = standIn
+      this.layout = { ...this.layout, width: box.clientWidth, height: box.offsetHeight, screen: screenHeight() }
+      standIn.layOut(this.layout.screen)
+      this.topField?.size(box.clientWidth, box.offsetHeight)
     } else {
       this.layout = layOut(el, this.statement, this.weeks)
       const { width, ruler } = this.layout
@@ -307,12 +337,12 @@ export class Dial {
     const held = between(p, 0, last)
     const { fronts, pivot, blend } = this.layout
     const front = (stop: number) => fronts[stop].from + (fronts[stop].to - fronts[stop].from) * between(held - stop, 0, 1)
-    this.field.draw({ theme: theme(), position: p, held, stops: last + 1, clock: this.clock.stage, front, pivot, blend })
+    if (!standIn) this.field.draw({ theme: theme(), position: p, held, stops: last + 1, clock: this.clock.stage, front, pivot, blend })
     if (p === drawn.p && this.pressed === drawn.pressed && !this.fresh) return // only the field drifts
     drawn.p = p
     drawn.pressed = this.pressed
-    this.renderNames(held, front)
-    if (stage === 'landing') this.renderRuler(held)
+    if (!standIn) this.renderNames(held, front)
+    if (stage === 'landing' && !standIn) this.renderRuler(held)
     this.renderColours(held)
     // One stop is the chosen one. It changes a little past the middle, with give both ways, so a hold never flickers.
     const near = Math.round(held)
@@ -386,7 +416,7 @@ export class Dial {
       element.style.setProperty('--acc', toneAt(theme(), 'acc', held))
       element.style.setProperty('--paper', toneAt(theme(), paper, held))
     }
-    paint(this.el.stage, 'paper')
+    paint(this.head.box, 'paper')
     if (this.barOnField) paint(this.bar, 'base') // the header over the field turns with it
   }
 
@@ -400,7 +430,10 @@ export class Dial {
     this.clock.topNow = now
     if (this.drifting) this.clock.top += passed / 1000
     if (!this.topInView) return
-    this.topField?.draw(theme(), between(this.p, 0, this.last), this.clock.top, reducedMotion() ? 0 : scrollY)
+    const held = between(this.p, 0, this.last)
+    const scrollTop = reducedMotion() ? 0 : scrollY
+    if (standIn && this.topField) this.topField.lens = standIn.draw(held)
+    this.topField?.draw(theme(), held, this.clock.top, scrollTop)
   }
 
   private setCurrent(stop: number) {
@@ -441,7 +474,7 @@ export class Dial {
     this.edge.style.setProperty('--k', between(scrollY / 16, 0, 1).toFixed(3))
     let onField = false
     if (stage === 'landing' || stage === 'app') {
-      const box = this.el.stage.getBoundingClientRect()
+      const box = this.head.box.getBoundingClientRect()
       onField = (stage === 'landing' || box.top < headerHeight / 2) && box.bottom > headerHeight / 2
     }
     if (this.landing && this.topInView && !reducedMotion()) paintSoon(this.renderTop)
@@ -466,13 +499,14 @@ export class Dial {
   /** Whether the stage covers the middle of the screen with at least half of it, or half a screen, showing. */
   get seen() {
     if (this.view.stage === 'none') return false
-    const { top, height } = this.el.stage.getBoundingClientRect()
+    const { top, height } = this.head.box.getBoundingClientRect()
     return covers(top, height)
   }
 
   /** What a change of page moves: see src/travel/travel.ts. */
   parts(): Record<string, HTMLElement | null> {
     const { el, current } = this
+    if (standIn) return standIn.parts(current)
     const inFront = (selector: string) => el.front.querySelector<HTMLElement>(selector)
     return {
       field: el.field,
@@ -522,7 +556,7 @@ export class Dial {
     on(window, 'resize', () => {
       cancelAnimationFrame(resizing)
       resizing = requestAnimationFrame(() => {
-        if (this.view.stage !== 'none' && (stage.clientWidth !== this.layout.width || screenHeight() !== this.layout.screen)) this.relayout()
+        if (this.view.stage !== 'none' && (this.head.box.clientWidth !== this.layout.width || screenHeight() !== this.layout.screen)) this.relayout()
       })
     })
     const seen = new IntersectionObserver((entries) => {

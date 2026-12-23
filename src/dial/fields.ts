@@ -196,6 +196,8 @@ export const underlap = 160
  * and the app's colour rising from the foot as the page scrolls toward the dial.
  */
 export class TopField {
+  /** The height its lights stand at, 0 to 1 of the statement's. */
+  lens = 0.5
   private grid: Grid
   private wide = false
   private height = 1
@@ -227,10 +229,10 @@ export class TopField {
     const beside = mix(from.lights[0].color, to.lights[0].color, f)
     const rising = theme === 'dark' ? behind : mix(from.glow, to.glow, f)
     const x1 = (wide ? 0.6 : 0.55) + 0.05 * Math.cos(clock * 0.16)
-    const y1 = 0.5 + 0.03 * Math.sin(clock * 0.16)
+    const y1 = this.lens + 0.03 * Math.sin(clock * 0.16)
     const q1 = 1 / ((wide ? 0.34 : 0.3) * (1 + 0.06 * Math.sin(clock * 0.11))) ** 2
     const x2 = (wide ? 0.98 : 1.03) + 0.03 * Math.cos(clock * 0.19 + 2)
-    const y2 = 0.44 + 0.04 * Math.sin(clock * 0.19 + 2)
+    const y2 = this.lens - 0.06 + 0.04 * Math.sin(clock * 0.19 + 2)
     const q2 = 1 / (wide ? 0.38 : 0.2) ** 2
     const height = 0.14 + 0.5 * scrolled
     const [w1, w2] = [1.3, wide ? 2.6 : 1.8]

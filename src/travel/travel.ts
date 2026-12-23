@@ -49,7 +49,7 @@ let last = 0
 let turn = 0
 /** What an entry remembers beyond history.state, which only the current entry can write. */
 const left = new Map<number, { scroll: number; stop: number; focus: string }>()
-let landingStage = 0
+let landingStage: number | undefined
 
 const remember = (pressed?: Element | null) => {
   const dial = theDial()
@@ -162,7 +162,7 @@ function nameParts(parts: Parts) {
 
 /** Whether a page about to show at `scroll` has its field in sight. */
 const willShowField = (view: View, scroll: number) =>
-  view.stage === 'landing' ? covers((landingStage || screenHeight()) - scroll, screenHeight()) : view.stage !== 'none' && scroll < innerHeight * 0.5
+  view.stage === 'landing' ? covers((landingStage ?? screenHeight()) - scroll, screenHeight()) : view.stage !== 'none' && scroll < innerHeight * 0.5
 
 function sectionOf(to: string) {
   const id = parsePath(to).hash?.slice(1)
@@ -174,7 +174,7 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
   const mine = ++turn
   const [from, to] = [path, readPath()]
   const [fromView, toView] = [viewFor(pathname(from)), viewFor(pathname(to))]
-  if (fromView.stage === 'landing') landingStage = dial.el.stage.getBoundingClientRect().top + scrollY
+  if (fromView.stage === 'landing') landingStage = dial.head.box.getBoundingClientRect().top + scrollY
   path = to
   const memory = left.get(entry.number)
   const returning = direction !== 'on'
@@ -243,7 +243,7 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
     before = {}
     if (willShowField(toView, scroll) && dial.seen) {
       kind = 'field'
-      before = { field: dial.el.field, leave: fromView.stage === 'band' ? document.querySelector<HTMLElement>('.vw') : dial.el.front }
+      before = { field: dial.head.field, leave: fromView.stage === 'band' ? document.querySelector<HTMLElement>('.vw') : dial.head.front }
     }
   }
   if (direction === 'on' && entry.back && !entry.back.kind) {
@@ -262,7 +262,7 @@ function change(direction: 'on' | 'back' | 'forward', link?: Element | null, lef
     place()
     if (kind === 'dial' || (kind === 'row' && toView.stage === 'app')) nameParts(dial.parts())
     else if (kind === 'row') nameParts(rowParts(fromView.stage === 'app' ? rowOf(appIndex(fromView.app)) : null))
-    else if (kind === 'field') nameParts({ field: dial.el.field, enter: toView.stage === 'band' ? document.querySelector<HTMLElement>('.vw') : dial.el.front })
+    else if (kind === 'field') nameParts({ field: dial.head.field, enter: toView.stage === 'band' ? document.querySelector<HTMLElement>('.vw') : dial.head.front })
     else nameParts({})
   }
   const applied = () => {

@@ -57,4 +57,5 @@ All are optional and read at build time; see `.env.example`.
 | `VITE_FORMSPREE_MINDSHIFT_ID` | Formspree form ID for the form at `/contact`. Without it the form says that it cannot send, and keeps the text. |
 | `VITE_PUBLIC_POSTHOG_KEY`, `VITE_PUBLIC_POSTHOG_HOST` | Turn on PostHog. Without a key the library is not downloaded. |
 | `SKETCHES` | `all`, or names separated by commas: adds the rough ideas in `src/sketches/` at `/sketch`. Never set on a host. |
+| `VITE_TOPS` | `1` adds the landing's second top (`src/pages/jobs-top/`), to compare: a switch at the end of the footer changes it, `?top=jobs` opens it. Never set on a host. |
 | `CF_PAGES` | `1` selects history routing and prerendered pages. |
